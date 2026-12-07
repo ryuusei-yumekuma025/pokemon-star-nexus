@@ -1,4 +1,4 @@
-package com.gameplay.uiux.screen.battle.sprite;
+package com.gameplay.uiux.screen.battle.sprite.animation;
 
 import com.gameplay.data.masterdata.template.move.Move;
 

@@ -57,6 +57,7 @@ public class BattleField {
 	private RoundListener roundListener;
 
 	private BattleResult battleResult = BattleResult.ONGOING;
+	private String battleTheme;
 
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Battle Side																										*/
@@ -334,5 +335,16 @@ public class BattleField {
 		}
 
 		return battleResult;
+	}
+
+	/*------------------------------------------------------------------------------------------------------------------
+	.	UI/UX																											*/
+
+	public void setBattleTheme(String battleTheme) {
+		this.battleTheme = battleTheme;
+	}
+
+	public String getBattleTheme() {
+		return battleTheme;
 	}
 }

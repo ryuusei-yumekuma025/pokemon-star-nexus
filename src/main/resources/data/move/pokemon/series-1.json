@@ -119,7 +119,7 @@
 		"tier": 2,
 		"base_power": 75,
 		"accuracy": 100.0,
-		"action_speed": -10.0,
+		"action_speed": 0.0,
 		"sync_ether_cost": 8,
 		"stardust_tuning": 2,
 		"target": "SINGLE_TARGET",

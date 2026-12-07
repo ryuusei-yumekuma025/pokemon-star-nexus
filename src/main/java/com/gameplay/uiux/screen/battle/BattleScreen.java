@@ -19,8 +19,8 @@ import com.gameplay.uiux.screen.battle.queue.ActionQueueBar;
 import com.gameplay.uiux.screen.battle.queue.ActionQueueView;
 import com.gameplay.uiux.screen.battle.result.ResultPanel;
 import com.gameplay.uiux.screen.battle.sprite.BattleSprites;
-import com.gameplay.uiux.screen.battle.sprite.DefaultMoveAnimationResolver;
-import com.gameplay.uiux.screen.battle.sprite.MoveAnimationResolver;
+import com.gameplay.uiux.screen.battle.sprite.animation.DefaultMoveAnimationResolver;
+import com.gameplay.uiux.screen.battle.sprite.animation.MoveAnimationResolver;
 import com.gameplay.uiux.screen.battle.turn.TurnMenu;
 
 import java.awt.*;
@@ -38,6 +38,7 @@ public class BattleScreen implements Screen {
 
 	private final ScreenManager screens;
 	private final MusicPlayer music;
+	private final String battleTheme;
 	private final BattleField battleField;
 	private final Function<BattleUnit, String> unitName;
 	private final Runnable onFinish;
@@ -76,6 +77,7 @@ public class BattleScreen implements Screen {
 						Runnable onFinish, String battleTheme) {
 		this.screens = screens;
 		this.music = music;
+		this.battleTheme = battleField.getBattleTheme();
 		this.battleField = battleField;
 		this.unitName = unitName;
 		this.onFinish = onFinish;
@@ -93,13 +95,18 @@ public class BattleScreen implements Screen {
 		this.runner.setTurnStepListener(new BattleRunner.TurnStepListener() {
 			@Override
 			public void onStepChanged(BattleTurn turn) {
-				checkPhaseChanges();
+				try {
+					checkPhaseChanges();
+				} catch (RuntimeException e) {
+					e.printStackTrace();									//	Lỗi giao diện không được làm chết luồng runner
+				}
 				screens.requestRepaint();
 			}
 
 			//	Chiêu vừa thực hiện xong: số sát thương hoặc "Trượt!" nổi trên từng mục tiêu
 			@Override
 			public void onMovePerformed(BattleTurn turn) {
+				try {
 				String actor = unitName.apply(turn.getBattleUnit());
 				boolean attacked = false;
 				for (MoveHitResult result : turn.getPerformStepResult().getHitResults()) {
@@ -120,6 +127,9 @@ public class BattleScreen implements Screen {
 					}
 				}
 				checkPhaseChanges();
+				} catch (RuntimeException e) {
+					e.printStackTrace();									//	Lỗi hiệu ứng / sprite / log không được làm chết luồng runner
+				}
 				screens.requestRepaint();
 			}
 
@@ -149,6 +159,7 @@ public class BattleScreen implements Screen {
 
 	@Override
 	public void onEnter() {
+		music.play(battleTheme);
 		Thread thread = new Thread(runner::runToEnd, "battle-runner");		//	Runner chờ người chơi nên chạy ở luồng riêng
 		thread.setDaemon(true);
 		thread.start();
@@ -162,6 +173,7 @@ public class BattleScreen implements Screen {
 	}
 
 	private void flee() {
+		music.stop();
 		cancelTargeting();
 		onFinish.run();
 	}
@@ -279,8 +291,10 @@ public class BattleScreen implements Screen {
 
 	private void submit(Move move, List<BattleUnit> targets) {
 		cancelTargeting();
-		if (player.submit(move, targets)) {
-			awaiting = null;										//	Runner nhận rồi: chờ kết quả, đến lượt sau mới hỏi lại
+		BattleTurn turn = awaiting;
+		awaiting = null;											//	Đặt TRƯỚC khi gửi: runner có thể xin quyết định lượt kế ngay lập tức (đặt awaiting mới), đặt sau sẽ ghi đè mất nó
+		if (!player.submit(move, targets) && awaiting == null) {
+			awaiting = turn;										//	Runner không nhận: vẫn đang chờ người chơi
 		}
 		screens.requestRepaint();
 	}
@@ -293,10 +307,12 @@ public class BattleScreen implements Screen {
 
 	private void endTurn() {
 		cancelTargeting();
-		if (player.endTurn()) {
-			awaiting = null;
-			screens.requestRepaint();
+		BattleTurn turn = awaiting;
+		awaiting = null;											//	Như submit: đặt trước khi gửi
+		if (!player.endTurn() && awaiting == null) {
+			awaiting = turn;
 		}
+		screens.requestRepaint();
 	}
 
 	/*------------------------------------------------------------------------------------------------------------------

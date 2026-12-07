@@ -1,6 +1,7 @@
-package com.gameplay.uiux.screen.battle.sprite;
+package com.gameplay.uiux.screen.battle.sprite.animation;
 
 import com.gameplay.data.masterdata.template.move.Move;
+import com.gameplay.uiux.screen.battle.sprite.UnitSprite;
 
 import java.util.List;
 import java.util.Map;

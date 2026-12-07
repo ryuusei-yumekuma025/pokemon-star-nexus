@@ -198,7 +198,6 @@ public final class GameApp {
 		return panel;
 	}
 
-	//  Tạo trận mới: bạn nối với dữ liệu thật (đội hình đã chọn, đối thủ) ở đây
 	private static BattleField createBattleField(GameSession gameSession) {
 		List<OwnedStandbyStarPartner> owned = new ArrayList<>(
 				gameSession.getPlayProfile().getOwnedStarPartnerCollection().getAllOwnedStandbyStarPartner());
@@ -207,6 +206,7 @@ public final class GameApp {
 		List<EnemyProfile> enemyProfiles = stage.getStageRoundList().getFirst().getEnemyProfileList();
 
 		BattleField field = new BattleField();
+		field.setBattleTheme(stage.getDefaultBattleTheme());
 		for (int i = 0; i < Math.min(3, owned.size()); i++) {
 			field.enterBattleField(new BattleUnit(i + 1, owned.get(i)));
 		}

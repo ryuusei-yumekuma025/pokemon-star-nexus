@@ -20,7 +20,7 @@ public class TrainingScreen implements Screen {
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Constants																										*/
 
-	private static final long TEST_EXP = 100000L;					//	TODO: thay bằng cơ chế luyện tập thật (tốn tài nguyên gì, nhận bao nhiêu EXP)
+	private static final long TEST_EXP = 1000000000L;
 
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Fields																											*/

@@ -39,16 +39,32 @@ public interface BattleBackground {
 	final class Image implements BattleBackground {
 
 		private final BufferedImage image;
+		private BufferedImage scaled;									//	Ảnh đã co giãn + phủ tối đúng kích thước cửa sổ (vẽ lại khi cửa sổ đổi cỡ)
 
 		private Image(BufferedImage image) {
 			this.image = image;
 		}
 
+		//	Co giãn và phủ tối MỘT lần cho mỗi kích thước, các khung sau chỉ chép ảnh đã sẵn: đỡ nặng hơn nhiều so với co giãn ảnh lớn 30 lần mỗi giây
 		@Override
 		public void paint(Graphics2D g, int width, int height) {
-			g.drawImage(image, 0, 0, width, height, null);
-			g.setColor(new Color(0, 0, 0, 70));						//	Phủ tối nhẹ để panel và chữ vẫn dễ đọc
-			g.fillRect(0, 0, width, height);
+			if (width <= 0 || height <= 0) {
+				return;
+			}
+
+			if (scaled == null || scaled.getWidth() != width || scaled.getHeight() != height) {
+				scaled = g.getDeviceConfiguration().createCompatibleImage(width, height);
+				Graphics2D cache = scaled.createGraphics();
+				try {
+					cache.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+					cache.drawImage(image, 0, 0, width, height, null);
+					cache.setColor(new Color(0, 0, 0, 70));					//	Phủ tối nhẹ để panel và chữ vẫn dễ đọc
+					cache.fillRect(0, 0, width, height);
+				} finally {
+					cache.dispose();
+				}
+			}
+			g.drawImage(scaled, 0, 0, null);
 		}
 
 		//	classpath /assets/... trước, rồi thư mục resources/assets (giống UnitIconCache); không có thì null

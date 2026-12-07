@@ -163,7 +163,7 @@ public class BattlePokemon {
 		}
 
 		this.currentForm = pokemonForm;
-		this.pokemonTypeList = List.copyOf(this.currentForm.getTypeList());
+		this.pokemonTypeList = new ArrayList<>(this.currentForm.getTypeList());
 
 		return 1;
 	}
@@ -229,7 +229,6 @@ public class BattlePokemon {
 	.	State Controller																								*/
 
 	public void resetState() {
-		this.pokemonTypeList = List.copyOf(this.currentForm.getTypeList());
 		resetTypes();
 	}
 
