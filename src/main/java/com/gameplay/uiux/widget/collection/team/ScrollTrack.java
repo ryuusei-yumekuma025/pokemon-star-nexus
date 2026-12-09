@@ -2,7 +2,6 @@ package com.gameplay.uiux.widget.collection.team;
 
 import java.awt.*;
 
-//	Thanh cuộn dọc kiểu collection: rãnh + con trượt; bấm vào rãnh ngoài con trượt thì cuộn cả trang
 public class ScrollTrack {
 
 	/*------------------------------------------------------------------------------------------------------------------

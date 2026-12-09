@@ -7,8 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-//	Khai anim sprite riêng cho từng chiêu theo id (chuẩn hoá, xem MoveIds), chiêu nào không khai thì hỏi resolver dự phòng.
-//	Dùng khi cần ghi đè mà không muốn sửa DefaultMoveAnimationResolver (vd. "eruption" -> Charge rồi Shoot)
 public class KeyedMoveAnimationResolver implements MoveAnimationResolver {
 
 	private static final boolean FORCE_CHARGE_SHOOT = true;							//	TẠM THỜI để kiểm tra: mọi chiêu đều chạy Charge rồi Shoot (loại trừ lỗi nhận id chiêu). Tắt (false) khi đã chạy đúng

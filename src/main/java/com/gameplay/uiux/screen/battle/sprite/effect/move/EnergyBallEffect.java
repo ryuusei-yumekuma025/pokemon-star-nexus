@@ -9,9 +9,6 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Point2D;
 import java.util.Random;
 
-//	Energy Ball (cầu năng lượng): pha nạp (hạt sáng xanh và lá nhỏ xoáy tụ về quả cầu trước miệng, cầu lớn dần và đập nhịp) -> bắn: quả cầu lục sáng
-//	bay vòng cung tới từng mục tiêu, kéo đuôi sáng và rải hạt, chạm thì nổ bùng, toé tia sáng và lá xoay bay ra, vòng sóng xanh nở rồi tan.
-//	Vẽ theo thời gian, không giữ trạng thái; hạt / lá lấy theo hạt giống cố định nên cùng thời điểm luôn cùng một hình
 public class EnergyBallEffect implements MoveEffect {
 
 	/*------------------------------------------------------------------------------------------------------------------

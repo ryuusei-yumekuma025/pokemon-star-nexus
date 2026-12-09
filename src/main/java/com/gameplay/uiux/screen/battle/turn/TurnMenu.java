@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.function.ObjIntConsumer;
 
-//	Menu lượt của người chơi: tên unit, các nút chiêu (mờ nếu không dùng được) và nút Kết thúc lượt và nút Bỏ chạy
 public class TurnMenu {
 
 	/*------------------------------------------------------------------------------------------------------------------

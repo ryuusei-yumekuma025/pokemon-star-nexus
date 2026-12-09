@@ -2,8 +2,6 @@ package com.gameplay.uiux.screen.battle.sprite;
 
 import java.awt.image.BufferedImage;
 
-//	Một anim: ảnh sheet (cột = khung, hàng = 8 hướng) và ảnh Offsets. Mỗi khung có một điểm đen trong Offsets là mốc neo (thân/chân)
-//	để các anim khác kích thước vẫn đứng đúng một chỗ
 public final class SpriteSheet {
 
 	/*------------------------------------------------------------------------------------------------------------------

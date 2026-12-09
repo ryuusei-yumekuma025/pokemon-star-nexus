@@ -31,7 +31,7 @@ public class BattleRunner {
 	private final BattleController userChoose;
 	private final BattleController enemyController;
 	private TurnStepListener turnStepListener = turn -> {};
-	private TurnPacer turnPacer = new TurnPacer() {};						//	Mặc định không làm chậm gì
+	private TurnPacer turnPacer = new TurnPacer() {};
 
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Constructor																										*/
@@ -51,7 +51,6 @@ public class BattleRunner {
 
 		default void onMovePerformed(BattleTurn turn) {}
 
-		//	Vừa dùng Star Nexus move (tuyệt kĩ): kết quả ở turn.getStarNexusResult(); lượt vẫn ở STANDBY
 		default void onStarNexusUsed(BattleTurn turn) {}
 	}
 
@@ -122,14 +121,14 @@ public class BattleRunner {
 		turnPacer.pause(battleTurn, TurnStep.STANDBY);
 
 		if (!battleTurn.getBattleUnit().isAlly()) {
-			offerStarNexus(battleTurn);			//	Lượt đối thủ: cửa sổ dùng tuyệt kĩ trước khi nó hành động (lượt bên mình dùng menu chọn chiêu)
+			offerStarNexus(battleTurn);
 		}
 
 		chooseAction(battleTurn);
 		shown = reportStep(battleTurn, shown);	//	Perform
 		turnPacer.pause(battleTurn, TurnStep.PERFORM);
 
-		//	PERFORM (thực hiện chiêu) -> END -> xong (bỏng / độc, về hàng chờ)
+		//	PERFORM -> END
 		boolean endOffered = false;
 		boolean announced = false;
 		while (true) {
@@ -155,14 +154,13 @@ public class BattleRunner {
 
 			if (!endOffered && battleTurn.getTurnStep() == TurnStep.END && !battleTurn.isFinished()) {
 				endOffered = true;
-				offerStarNexus(battleTurn);		//	Ngay bước END của lượt: cửa sổ dùng tuyệt kĩ
+				offerStarNexus(battleTurn);
 			}
 		}
 
 		return true;
 	}
 
-	//	Cửa sổ chen ngang: lần lượt hỏi hai bên có dùng tuyệt kĩ không, mỗi bên hỏi tới khi trả null
 	private void offerStarNexus(BattleTurn turn) {
 		for (BattleController controller : List.of(userChoose, enemyController)) {
 			for (int offers = 0; offers < MAX_DECISIONS_PER_TURN; ++offers) {

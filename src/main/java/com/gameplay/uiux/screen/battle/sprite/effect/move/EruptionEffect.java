@@ -7,9 +7,6 @@ import java.awt.*;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Point2D;
 
-//	Eruption (phun trào): pha nạp (lửa tụ về thành quả cầu nóng trước miệng) -> bắn: các cục dung nham phụt vọt lên cao rồi rơi xuống mục tiêu,
-//	mỗi cục rơi trúng thì bắn toé tia lửa, vòng sóng nóng, để lại vũng dung nham sáng rồi nguội dần.
-//	Dùng chung cho Pokémon move và Star Nexus move có cùng chiêu gốc (prototype) là Eruption. Vẽ theo thời gian, không giữ trạng thái
 public class EruptionEffect implements MoveEffect {
 
 	/*------------------------------------------------------------------------------------------------------------------

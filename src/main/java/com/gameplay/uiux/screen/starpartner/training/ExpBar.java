@@ -3,7 +3,6 @@ package com.gameplay.uiux.screen.starpartner.training;
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
 
-//	Thanh EXP dạng kính: rãnh tối có vạch chia, phần đầy gradient xanh lam -> tím, vệt bóng phía trên và một vệt sáng chạy ngang
 public final class ExpBar {
 
 	/*------------------------------------------------------------------------------------------------------------------

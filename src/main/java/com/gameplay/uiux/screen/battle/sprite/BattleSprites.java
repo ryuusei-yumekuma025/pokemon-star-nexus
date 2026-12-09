@@ -15,8 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
-//	Sprite của các unit trên sân: đối thủ đứng dưới panel (quay mặt xuống), bên mình đứng trên panel (quay mặt lên), nên nằm trong khoảng trống giữa hai hàng.
-//	onAttack / onHit gọi được từ luồng runner. Unit không có sprite thì bỏ qua (panel vẫn có icon)
 public class BattleSprites {
 
 	/*------------------------------------------------------------------------------------------------------------------

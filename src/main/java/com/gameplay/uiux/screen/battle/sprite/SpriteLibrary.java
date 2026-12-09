@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-//	Cache bộ sprite theo thư mục. Đọc ở classpath /assets/<thư mục>/ rồi tới resources/assets/<thư mục>/
 public final class SpriteLibrary {
 
 	/*------------------------------------------------------------------------------------------------------------------

@@ -11,7 +11,6 @@ import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 
-//	Ba ô đội hình của đội đang chọn (nằm trong khung kính phía trên)
 public class TeamSlotsPanel {
 
 	/*------------------------------------------------------------------------------------------------------------------

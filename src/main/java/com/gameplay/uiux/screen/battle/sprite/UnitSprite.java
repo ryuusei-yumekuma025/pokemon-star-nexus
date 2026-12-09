@@ -8,8 +8,6 @@ import java.util.Deque;
 import java.util.IdentityHashMap;
 import java.util.List;
 
-//	Trạng thái hoạt hình của một unit: Idle lặp; Attack / Hurt chạy một lần rồi về Idle; gục thì giữ khung Hurt cuối và mờ đi.
-//	Thời gian tính theo tick 1/60 giây như AnimData. Không biết gì về trận: chỉ nhận lệnh play và vẽ
 public final class UnitSprite {
 
 	/*------------------------------------------------------------------------------------------------------------------

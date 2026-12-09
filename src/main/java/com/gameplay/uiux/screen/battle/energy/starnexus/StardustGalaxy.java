@@ -18,8 +18,6 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-//	Ngân hà stardust ở góc trái dưới, xếp theo hàng dọc: mỗi unit một hàng gồm icon unit bên trái và khung tròn bên phải. Viền ngoài chia 7 phần, mỗi stardust nạp thêm một phần (nạp dần dần);
-//	đủ một vòng thì thành một ngôi sao lấp lánh trong khung, các sao nối nhau như chòm sao (chỉ nối sao n với n-1 / n+1). Bên phải là cột ba nút phase 1 / 2 / 3
 public class StardustGalaxy {
 
 	/*------------------------------------------------------------------------------------------------------------------

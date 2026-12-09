@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntConsumer;
 
-//	Hộp thoại "Teams": danh sách đội được giấu, chỉ hiện khi mở (cùng kiểu hộp thoại Filter của collection)
 public class TeamListDialog {
 
 	/*------------------------------------------------------------------------------------------------------------------

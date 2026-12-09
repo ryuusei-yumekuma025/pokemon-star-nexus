@@ -10,8 +10,6 @@ import com.gameplay.uiux.screen.battle.hp.OutlinedText;
 import java.awt.*;
 import java.util.function.Function;
 
-//	Thanh HP nhỏ của một unit thường ngay tại vị trí của nó, không icon, không khung: tên + cấp, thanh HP nổi khối có phần trăm
-//	đè giữa cạnh dưới, rồi HP / HP. Boss dùng BossBar to ở trên cùng nên ở đây không vẽ gì. Chỉ đọc dữ liệu, không giữ trạng thái trận
 public class UnitPanel {
 
 	/*------------------------------------------------------------------------------------------------------------------

@@ -2,8 +2,6 @@ package com.gameplay.uiux.screen.battle.hp;
 
 import java.awt.*;
 
-//	Thanh HP chữ nhật nổi khối: rãnh lõm tối, phần máu có dải sáng phía trên và tối dần phía dưới, viền sáng ở đáy.
-//	Màu lấy từ HpBar.colorOf (xanh khi còn nhiều, vàng dưới 50%, đỏ dưới 20%)
 public final class BevelBar {
 
 	/*------------------------------------------------------------------------------------------------------------------

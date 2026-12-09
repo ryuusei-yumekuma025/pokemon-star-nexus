@@ -6,8 +6,6 @@ import com.utils.StringUtils;
 import java.awt.Color;
 import java.util.function.Function;
 
-//	Chữ "Super Effective" / "Not Very Effective"... nổi trên mục tiêu: lấy theo i18n với khoá type.effectiveness.<tên hiệu quả viết thường snake_case>
-//	(vd. SUPER_EFFECTIVE -> type.effectiveness.super_effective). Hiệu quả bình thường (và khoá chưa có bản dịch) thì không hiện gì
 @FunctionalInterface
 public interface EffectivenessLabel {
 

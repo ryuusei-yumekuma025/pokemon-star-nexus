@@ -10,7 +10,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-//	Dữ liệu AnimData.xml (định dạng sprite PMD): kích thước khung, thời lượng từng khung (tick 1/60 giây), các khung Rush / Hit / Return
 public final class SpriteAnimData {
 
 	/*------------------------------------------------------------------------------------------------------------------

@@ -5,8 +5,6 @@ import java.awt.font.GlyphVector;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Path2D;
 
-//	Chữ cách điệu: giãn cách chữ (tracking), đổ màu gradient trên-dưới, viền và bóng đổ. Vẽ theo đường nét của từng ký tự nên giữ nguyên
-//	hình chữ của font (Phantom Guardians, Tektur...) ở mọi cỡ. Không giữ trạng thái
 public final class StyledText {
 
 	/*------------------------------------------------------------------------------------------------------------------

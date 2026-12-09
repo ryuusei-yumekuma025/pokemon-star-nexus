@@ -73,7 +73,6 @@ public class StarNexusMove extends Move {
 		return moveCategory;
 	}
 
-	//	Phase 1 (Nova) / 2 (Asterism) / 3 (Constellation) đã được gắn dữ liệu chưa (getter theo phase sẽ lỗi nếu chưa gắn)
 	public boolean hasPhase(int phase) {
 		return switch (phase) {
 			case 1 -> novaPhase != null;

@@ -7,14 +7,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
-//	Bộ sprite của một pokemon / form: AnimData.xml + các sheet <Anim>-Anim.png, <Anim>-Offsets.png và <Anim>-Shadow.png, nạp lười từng anim
 public final class SpriteSet {
 
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Fields																											*/
 
 	private final SpriteAnimData data;
-	private final Function<String, InputStream> opener;					//	Tên file -> luồng đọc (null nếu không có)
+	private final Function<String, InputStream> opener;
 	private final Map<String, SpriteSheet> sheets = new HashMap<>();
 
 	private SpriteSet(SpriteAnimData data, Function<String, InputStream> opener) {

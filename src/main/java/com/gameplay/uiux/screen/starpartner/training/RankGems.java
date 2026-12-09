@@ -3,7 +3,6 @@ package com.gameplay.uiux.screen.starpartner.training;
 import java.awt.*;
 import java.awt.geom.Path2D;
 
-//	Các viên ngọc (hình thoi) xếp thành hàng, tự xuống hàng khi hết chỗ, cho cấp tiến hoá: viên đã đạt vàng sáng có quầng, viên chưa đạt chỉ còn viền mờ
 public final class RankGems {
 
 	/*------------------------------------------------------------------------------------------------------------------

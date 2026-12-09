@@ -2,7 +2,6 @@ package com.gameplay.uiux.screen.battle.sprite.animation.sleep;
 
 import java.awt.*;
 
-//	Các chữ "z" nổi dần lên và mờ đi phía trên đầu unit đang ngủ. Không giữ trạng thái: vị trí tính từ đồng hồ nên vẽ đâu cũng được
 public final class SleepBubbles {
 
 	/*------------------------------------------------------------------------------------------------------------------

@@ -5,8 +5,6 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 
-//	Vòng aim dưới chân (dưới cả bóng) của unit khi đang chọn mục tiêu: mục tiêu đang nhắm thì đỏ, đậm, các đoạn vòng và bốn vạch ngắm xoay quanh;
-//	các mục tiêu còn lại chỉ có vòng trắng mảnh xoay chậm. Vẽ theo đồng hồ (System.nanoTime), không giữ trạng thái
 public final class AimRing {
 
 	/*------------------------------------------------------------------------------------------------------------------

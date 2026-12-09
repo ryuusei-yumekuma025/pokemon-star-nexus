@@ -5,7 +5,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-//	Kiểu hiển thị của một hệ (type): màu nền, viền, viền chữ và hình biểu tượng chìm; ảnh ở resources/assets/ui/battle/type/<tên hệ viết thường>.png
 public class MoveTypeStyle {
 
 	/*------------------------------------------------------------------------------------------------------------------

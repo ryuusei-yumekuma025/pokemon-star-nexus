@@ -224,6 +224,7 @@ public final class GameApp {
 		for (int i = 0; i < Math.min(3, owned.size()); i++) {
 			BattleUnit battleUnit = new BattleUnit(i + 1, owned.get(i));
 			field.enterBattleField(battleUnit);
+			battleUnit.getStardustTuning().addStardust(49);
 		}
 		for (int i = 0; i < enemyProfiles.size(); i++) {
 			field.enterBattleField(new BattleUnit(i + 1, enemyProfiles.get(i)));

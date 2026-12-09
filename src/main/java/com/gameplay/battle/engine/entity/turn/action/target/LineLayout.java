@@ -28,7 +28,6 @@ public final class LineLayout {
 				&& enemy.getStarUnit().getEnemyRank().compareTo(CENTERED_FROM) >= 0;
 	}
 
-	//	Cột của từng unit trong line (cùng thứ tự với line)
 	public static int[] columns(List<BattleUnit> line) {
 		int count = line.size();
 		int[] columns = new int[count];
@@ -52,7 +51,6 @@ public final class LineLayout {
 		return columns;
 	}
 
-	//	Cột của unit trong line; null nếu unit không có trong line
 	public static Integer columnOf(BattleUnit unit, List<BattleUnit> line) {
 		int index = line.indexOf(unit);
 		return index < 0 ? null : columns(line)[index];

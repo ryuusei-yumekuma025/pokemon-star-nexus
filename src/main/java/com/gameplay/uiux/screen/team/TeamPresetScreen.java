@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-//	Màn Team Preset: 3 slot của đội đang chọn + collection thu nhỏ bên dưới; danh sách đội nằm trong hộp thoại "Teams"
 public class TeamPresetScreen implements Screen {
 
 	/*------------------------------------------------------------------------------------------------------------------

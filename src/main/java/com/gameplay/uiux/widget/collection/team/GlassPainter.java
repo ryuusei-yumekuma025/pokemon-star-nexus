@@ -4,7 +4,6 @@ import java.awt.*;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 
-//	Các hàm vẽ chung của phong cách "kính + băng nhọn" (nền, băng, khung, chữ)
 public final class GlassPainter {
 
 	/*------------------------------------------------------------------------------------------------------------------

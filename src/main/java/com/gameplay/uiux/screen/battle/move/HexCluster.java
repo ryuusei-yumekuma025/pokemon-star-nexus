@@ -3,14 +3,6 @@ package com.gameplay.uiux.screen.battle.move;
 import java.awt.Point;
 import java.awt.Polygon;
 
-//	Hình học cụm lục giác (đỉnh nằm ngang) kiểu "hoa": một ô giữa (hub) và vòng 6 ô quanh nó, dán vào góc dưới phải. Chỉ tính toán, không vẽ
-//
-//	Vị trí (số = slot; 6 = hub ở giữa):
-//	          1
-//	     0         2
-//	          6
-//	     5         3
-//	          4
 public class HexCluster {
 
 	/*------------------------------------------------------------------------------------------------------------------

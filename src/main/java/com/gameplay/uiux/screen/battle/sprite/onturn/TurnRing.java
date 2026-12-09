@@ -4,9 +4,6 @@ import java.awt.*;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
 
-//	Vòng báo đến lượt dưới chân (dưới cả bóng) của unit đang được chọn hành động: hai vệt sáng cách nhau nửa vòng, mỗi vệt dài một phần tư
-//	vòng, đầu sáng nhất và mờ dần về đuôi (tổng cộng chiếm nửa hình tròn), cả cặp xoay đều như vòng loading, đầu vệt này đuổi về đuôi vệt kia.
-//	Vẽ theo đồng hồ (System.nanoTime), không giữ trạng thái
 public final class TurnRing {
 
 	/*------------------------------------------------------------------------------------------------------------------

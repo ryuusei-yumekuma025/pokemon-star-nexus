@@ -6,7 +6,6 @@ import com.gameplay.uiux.screen.battle.sprite.UnitSprite;
 import java.util.List;
 import java.util.Map;
 
-//	Mặc định: mọi chiêu chạy Attack. overrides cho phép khai riêng từng chiêu (theo id) mà không đụng dữ liệu chiêu, vd. Map.of("ember", List.of("Shoot"))
 public class DefaultMoveAnimationResolver implements MoveAnimationResolver {
 
 	private static final List<String> DEFAULT = List.of(UnitSprite.ATTACK);

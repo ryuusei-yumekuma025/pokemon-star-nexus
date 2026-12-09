@@ -9,9 +9,6 @@ import java.awt.font.GlyphVector;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 
-//	Thanh năng lượng Ether (sync ether) của một unit: chữ "SyncEther" cách điệu bên trái, sát thanh, thanh nổi khối
-//	màu xanh dương, số Ether còn lại (có viền) đè giữa thanh, và những ngôi sao lấp lánh trôi dọc phần đầy như thanh loading.
-//	Hoạt ảnh tính theo đồng hồ (System.nanoTime) nên chỉ cần màn hình repaint đều (battle đã repaint liên tục cho sprite). Chỉ đọc dữ liệu
 public class EtherBar {
 
 	/*------------------------------------------------------------------------------------------------------------------
@@ -42,11 +39,6 @@ public class EtherBar {
 		this.spend = (spend == null) ? new EtherSpend() : spend;
 	}
 
-	//	Bản cũ: không xem trước Ether tiêu hao
-	public EtherBar() {
-		this(null);
-	}
-
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Rendering																										*/
 
@@ -60,7 +52,6 @@ public class EtherBar {
 		paint(g, unit, x, y, width, height, showNumber, System.nanoTime());
 	}
 
-	//	Như trên nhưng truyền sẵn thời điểm (nanoTime) để kiểm thử / quay lại đúng một khung hình
 	public void paint(Graphics2D g, BattleUnit unit, int x, int y, int width, int height, boolean showNumber, long nowNanos) {
 		int current = unit.getSyncEther();
 		int max = unit.getMaxSyncEther();
@@ -95,8 +86,6 @@ public class EtherBar {
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Label																											*/
 
-	//	Chữ "SyncEther" (liền, không dấu cách) cách điệu: nghiêng đậm, chuyển trắng-xanh từ trên xuống, viền xanh đậm.
-	//	Canh phải tại right để sát thanh, canh giữa theo chiều dọc cho ngang thanh
 	private static void paintLabel(Graphics2D g, int right, int barY, int barHeight) {
 		Font font = g.getFont().deriveFont(Font.BOLD | Font.ITALIC, 13f);
 		GlyphVector glyphs = font.createGlyphVector(g.getFontRenderContext(), LABEL);
@@ -122,7 +111,6 @@ public class EtherBar {
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Spend																											*/
 
-	//	Phủ lên đoạn [current - cost, current] của thanh một lớp màu nền tối với độ đậm = fade: fade 0 thì đoạn còn nguyên, fade 1 thì như đã mất
 	private static void paintSpend(Graphics2D g, int x, int y, int width, int height, int current, int cost, int max, double fade) {
 		int from = x + (int) Math.round((double) width * (current - cost) / max);
 		int to = x + (int) Math.round((double) width * current / max);
@@ -136,8 +124,6 @@ public class EtherBar {
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Number																											*/
 
-	//	Số Ether còn lại, cách điệu giống nhãn: nghiêng đậm, to hơn thanh một chút, chuyển trắng sang xanh nhạt từ trên xuống,
-	//	viền hai lớp (xanh đen ngoài, xanh dương trong) và bóng đổ nhẹ; căn giữa cả hai chiều
 	private static void paintNumber(Graphics2D g, String text, int centerX, int barY, int barHeight) {
 		Font font = g.getFont().deriveFont(Font.BOLD | Font.ITALIC, NUMBER_SIZE);
 		GlyphVector glyphs = font.createGlyphVector(g.getFontRenderContext(), text);
@@ -163,7 +149,6 @@ public class EtherBar {
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Stars																											*/
 
-	//	Mỗi sao có vị trí xuất phát + nhịp riêng (cố định theo chỉ số), trôi sang phải theo thời gian và chỉ vẽ trong phần đầy
 	private static void paintStars(Graphics2D g, int x, int y, int fillWidth, int height, long nowNanos) {
 		if (fillWidth <= 4) {
 			return;
@@ -190,7 +175,6 @@ public class EtherBar {
 		g.setClip(oldClip);
 	}
 
-	//	Sao bốn cánh: quầng sáng mờ phía sau + hai mũi nhọn đan chéo
 	private static void paintStar(Graphics2D g, double cx, double cy, double r, double brightness) {
 		int alpha = (int) Math.round(255 * Math.min(1.0, brightness));
 		g.setColor(new Color(180, 230, 255, alpha / 4));

@@ -9,9 +9,6 @@ import com.gameplay.uiux.widget.font.ScreenFonts;
 import java.awt.*;
 import java.util.function.Function;
 
-//	Thanh HP riêng, to, luôn ở trên cùng sân cho kẻ địch từ MONARCH trở lên (unit thường dùng thanh nhỏ ngay tại vị trí của nó,
-//	xem UnitPanel). Không có icon. Từ trên xuống: tên + cấp (trái), một thanh HP nổi khối có phần trăm (chữ đậm) đè giữa cạnh dưới,
-//	các đoạn phase nhỏ ở đầu bên phải thanh (nếu từ 2 phase), rồi HP / HP
 public class BossBar {
 
 	/*------------------------------------------------------------------------------------------------------------------

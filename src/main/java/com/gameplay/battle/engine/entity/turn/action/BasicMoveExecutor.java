@@ -68,14 +68,12 @@ public class BasicMoveExecutor implements MoveExecutor {
 			turn.recordHitResult(MoveHitResult.hit(target, result, restored));
 		}
 
-		//	Stardust tuning của rank vừa dùng: nạp stardust một lần cho cả bên (người dùng là nguồn nạp), dù chiêu trúng hay trượt
 		int tuning = move.getStardustTuning(rank);
 		if (tuning > 0) {
 			battleField.getSide(user).addStardust(user, tuning);
 		}
 	}
 
-	//	Tuyệt kĩ: sức mạnh theo phase, luôn trúng (không xét độ chính xác), cùng công thức sát thương với chiêu thường
 	@Override
 	public void executeStarNexus(BattleTurn turn, BattleUnit user, StarNexusMove move, int phase, List<BattleUnit> targets) {
 		List<BattleUnit> activeTargets = targets.stream().filter(target -> !target.isFainted()).toList();

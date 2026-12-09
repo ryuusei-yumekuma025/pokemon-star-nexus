@@ -4,9 +4,6 @@ import java.awt.*;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 
-//	Unit đã chọn Star Nexus và đang chờ dùng: trụ năng lượng nhiều màu bao quanh thân (mặt liền hoà gradient nhiều màu, thấp hơn thân) cùng bụi sao bốc lên quanh trụ.
-//	Vẽ theo đồng hồ (System.nanoTime), không giữ trạng thái.
-//	Thứ tự vẽ trong BattleSprites: paintAura(back = true) -> paintDust(back = true) -> sprite -> paintAura(back = false) -> paintDust(back = false), để bụi sao đi ra phía sau và phía trước sprite
 public final class NexusAura {
 
 	/*------------------------------------------------------------------------------------------------------------------

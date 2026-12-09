@@ -165,7 +165,6 @@ public class BattleField {
 		return moveExecutor;
 	}
 
-	// Đổi cách thực hiện move (vd. bản có hiệu ứng); mặc định BasicMoveExecutor
 	public void setMoveExecutor(MoveExecutor moveExecutor) {
 		if (moveExecutor != null) {
 			this.moveExecutor = moveExecutor;

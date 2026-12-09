@@ -5,7 +5,6 @@ import com.gameplay.uiux.widget.collection.unit.UnitIconCache;
 
 import java.awt.*;
 
-//	Icon của một unit trong trận: icon unit nếu có, không thì icon pokemon theo form HIỆN TẠI (đổi form giữa trận thì icon đổi theo)
 public final class BattleUnitIcon {
 
 	/*------------------------------------------------------------------------------------------------------------------

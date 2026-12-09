@@ -7,7 +7,6 @@ import com.gameplay.battle.engine.entity.unit.BattleUnit;
 import java.util.ArrayList;
 import java.util.List;
 
-//	Đọc hàng đợi hành động từ engine thành các dòng đơn giản cho giao diện (chỉ unit, bỏ mốc hết hạn). Không vẽ gì
 public class ActionQueueView {
 
 	/*------------------------------------------------------------------------------------------------------------------

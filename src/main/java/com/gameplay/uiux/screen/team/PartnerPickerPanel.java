@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-//	Collection thu nhỏ dưới ba slot: lưới icon + "Lv.x/y" + thanh cuộn, như StarPartnerCollectionScreen
 public class PartnerPickerPanel {
 
 	/*------------------------------------------------------------------------------------------------------------------

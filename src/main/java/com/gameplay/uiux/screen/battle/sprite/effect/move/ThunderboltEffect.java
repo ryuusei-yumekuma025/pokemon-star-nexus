@@ -8,9 +8,6 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Point2D;
 import java.util.Random;
 
-//	Thunderbolt (phóng điện): pha nạp (tia điện nhỏ chạy xoáy tụ về quả cầu điện trước miệng) -> bắn: tia sét ngoằn ngoèo giật từ người ra đòn
-//	xuống từng mục tiêu, chớp nháy vài nhịp, chạm thì loé sáng, toé hồ quang và vòng sóng điện rồi tắt dần.
-//	Vẽ theo thời gian, không giữ trạng thái; hình dạng tia lấy theo nhịp chớp (hạt giống cố định) nên mỗi nhịp một dáng nhưng cùng thời điểm luôn cùng một hình
 public class ThunderboltEffect implements MoveEffect {
 
 	/*------------------------------------------------------------------------------------------------------------------

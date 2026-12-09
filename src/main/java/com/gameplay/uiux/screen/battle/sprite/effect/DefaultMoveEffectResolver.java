@@ -9,8 +9,6 @@ import com.gameplay.uiux.screen.battle.sprite.effect.move.ThunderboltEffect;
 import java.util.HashMap;
 import java.util.Map;
 
-//	Bảng hiệu ứng khai theo id chiêu (đã chuẩn hoá, xem MoveIds). Chiêu nào không khai thì không có hiệu ứng riêng (chỉ anim sprite như cũ).
-//	Chiêu Star Nexus tra theo move gốc (prototype) nên Pokémon move và Star Nexus move chung một prototype thì chung hiệu ứng
 public class DefaultMoveEffectResolver implements MoveEffectResolver {
 
 	private static final boolean FORCE_FOR_ALL_MOVES = true;							//	TẠM THỜI để kiểm tra: mọi chiêu đều dùng hiệu ứng Eruption (loại trừ lỗi nhận id chiêu). Tắt (false) khi đã chạy đúng

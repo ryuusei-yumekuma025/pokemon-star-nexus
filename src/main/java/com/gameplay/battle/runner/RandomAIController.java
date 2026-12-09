@@ -36,9 +36,9 @@ public class RandomAIController implements BattleController {
 	public List<BattleUnit> chooseTarget(BattleTurn turn, Move move) {
 		BattleUnit user = turn.getBattleUnit();
 		TargetResolver resolver = user.getBattleField().getTargetResolver();
-		MoveTarget moveTarget = turn.getMoveTarget(move);		//	Theo cấp đã chỉnh (mỗi cấp có target riêng)
+		MoveTarget moveTarget = turn.getMoveTarget(move);
 		if (!resolver.requireSelection(moveTarget)) {
-			return List.of();								//	Tự động (bản thân / cả phe / sân)
+			return List.of();
 		}
 
 		//	Ưu tiên đánh đối thủ nếu chiêu nhắm được đối thủ, không thì chọn trong tầm (vd. hồi cho đồng đội)

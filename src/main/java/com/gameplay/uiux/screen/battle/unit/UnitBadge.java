@@ -7,7 +7,6 @@ import com.gameplay.data.masterdata.template.unit.type.enemy.EnemyRank;
 
 import java.awt.*;
 
-//	Quyết định kiểu hiển thị theo loại kẻ địch (EnemyRank): có thanh phase không, màu viền. Thêm kiểu cho hạng khác chỉ sửa ở đây
 public final class UnitBadge {
 
 	/*------------------------------------------------------------------------------------------------------------------

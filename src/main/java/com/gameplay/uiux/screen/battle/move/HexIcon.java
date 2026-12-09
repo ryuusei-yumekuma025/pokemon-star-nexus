@@ -11,7 +11,6 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-//	Nạp (và nhớ) icon từ resource /assets/<path> rồi vẽ vuông vức ở giữa một điểm; không có ảnh thì bỏ qua, không làm hỏng giao diện
 public class HexIcon {
 
 	/*------------------------------------------------------------------------------------------------------------------

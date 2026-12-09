@@ -10,8 +10,6 @@ import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
-//	Khung chéo giữa màn hình khi trainer dùng tactic move: hình trainer nhô lên ở trên, tên chiêu ở dưới. Trượt vào từ bên phải, giữ một lúc,
-//	trượt ra bên trái; nền sân tối đi trong lúc hiện. Gọi show từ luồng nào cũng được, vẽ ở luồng giao diện
 public class TacticCutIn {
 
 	/*------------------------------------------------------------------------------------------------------------------

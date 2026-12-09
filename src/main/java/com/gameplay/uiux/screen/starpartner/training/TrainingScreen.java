@@ -20,8 +20,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-//	Màn luyện tập Star Partner: thẻ chân dung (ảnh, tên, cấp) bên trái; bên phải là cấp + thanh EXP, cấp tiến hoá Nexus (hàng ngọc) và bộ chiêu
-//	(mỗi chiêu một thẻ màu theo hệ). Phong cách kính của GlassPainter, chữ cách điệu của StyledText
 public class TrainingScreen implements Screen {
 
 	/*------------------------------------------------------------------------------------------------------------------

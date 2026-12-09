@@ -2,8 +2,6 @@ package com.gameplay.uiux.screen.battle.energy.ether;
 
 import com.gameplay.battle.engine.entity.unit.BattleUnit;
 
-//	Lượng Ether sẽ tiêu hao của lượt đang chọn chiêu: màn hình battle ghi vào (unit đang đến lượt + chi phí chiêu đang chọn),
-//	EtherBar chỉ đọc để nhấp nháy phần sẽ mất. Không có gì để xem trước thì cost = 0
 public class EtherSpend {
 
 	/*------------------------------------------------------------------------------------------------------------------

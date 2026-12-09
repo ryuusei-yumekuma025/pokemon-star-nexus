@@ -6,8 +6,6 @@ import com.gameplay.data.masterdata.template.pokemon.form.PokemonForm;
 import java.util.ArrayList;
 import java.util.List;
 
-//	Sprite theo form HIỆN TẠI của pokemon: assets/pokemon/sprite/<normal|shiny>/sprite<dex 6 số>_f<form 4 số>_s<giới>/
-//	Giới: đực = s0, cái = s1; loài không khác biệt giới tính chỉ có s0 nên s1 không thấy thì dùng s0. Shiny không có thì dùng normal
 public class FormSpriteLocator implements SpriteLocator {
 
 	/*------------------------------------------------------------------------------------------------------------------

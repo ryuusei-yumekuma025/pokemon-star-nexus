@@ -7,7 +7,6 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-//	Ba font dùng chung của các màn hình (cùng nguồn với StarPartnerCollectionScreen)
 public final class ScreenFonts {
 
 	/*------------------------------------------------------------------------------------------------------------------

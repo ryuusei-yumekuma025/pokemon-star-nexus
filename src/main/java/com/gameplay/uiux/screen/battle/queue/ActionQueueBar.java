@@ -7,7 +7,6 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-//	Thanh thứ tự lượt dọc ở cạnh sân: ô trên cùng là unit sắp đi, viền xanh = bên mình, đỏ = đối thủ
 public class ActionQueueBar {
 
 	/*------------------------------------------------------------------------------------------------------------------

@@ -3,7 +3,6 @@ package com.gameplay.uiux.screen.battle.log;
 import java.awt.*;
 import java.util.List;
 
-//	Vẽ vài dòng gần nhất của BattleLog trong khung mờ; dòng mới nhất sáng nhất. Chỉ đọc dữ liệu
 public class LogPanel {
 
 	/*------------------------------------------------------------------------------------------------------------------

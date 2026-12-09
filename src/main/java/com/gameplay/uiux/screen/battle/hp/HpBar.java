@@ -2,7 +2,6 @@ package com.gameplay.uiux.screen.battle.hp;
 
 import java.awt.*;
 
-//	Thanh HP phẳng dùng chung và là nguồn duy nhất của màu HP: xanh khi còn nhiều, vàng dưới 50%, đỏ dưới 20%
 public final class HpBar {
 
 	private HpBar() {

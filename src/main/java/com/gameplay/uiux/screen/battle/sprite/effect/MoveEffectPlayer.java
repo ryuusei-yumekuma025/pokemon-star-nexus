@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 
-//	Chạy các hiệu ứng chiêu đang diễn ra. play gọi từ luồng nào cũng được, paint ở luồng giao diện
 public class MoveEffectPlayer {
 
 	private static final double REFERENCE_HEIGHT = 60;							//	Sprite cao chừng này (pixel màn hình) thì scale = 1

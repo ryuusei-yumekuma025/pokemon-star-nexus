@@ -19,7 +19,6 @@ public class PlayerController implements BattleController {
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Decision																										*/
 
-	//	user: chỉ dùng cho Star Nexus move (unit nào dùng, có thể không phải chủ lượt); null = chủ lượt
 	public record Decision(Move move, List<BattleUnit> targets, int masteryRank, BattleUnit user) {
 
 		public static final Decision END_TURN = new Decision(null, List.of(), MoveMasteryRankSelection.MIN_MASTERY_RANK, null);
@@ -42,7 +41,7 @@ public class PlayerController implements BattleController {
 	private volatile boolean waiting;
 	private Decision current = Decision.END_TURN;
 	private volatile Consumer<BattleTurn> decisionRequestListener = turn -> {};
-	private final java.util.Queue<StarNexusPerform> pendingStarNexus = new ConcurrentLinkedQueue<>();		//	Tuyệt kĩ bấm lúc runner chưa chờ: dùng ở cửa sổ kế tiếp (STANDBY đối thủ / END)
+	private final java.util.Queue<StarNexusPerform> pendingStarNexus = new ConcurrentLinkedQueue<>();
 
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Listener																										*/
@@ -58,7 +57,6 @@ public class PlayerController implements BattleController {
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Submit 																											*/
 
-	//	Dùng move lên targets ở rank. false nếu runner không chờ
 	public boolean submit(Move move, List<BattleUnit> targets, int masteryRank) {
 		if (move == null) {
 			return endTurn();
@@ -66,13 +64,11 @@ public class PlayerController implements BattleController {
 		return offer(new Decision(move, targets, masteryRank));
 	}
 
-	//	Dùng move ở rank thấp nhất
 	public boolean submit(Move move, List<BattleUnit> targets) {
 		return submit(move, targets, MoveMasteryRankSelection.MIN_MASTERY_RANK);
 	}
 
-	//	Unit user dùng Star Nexus ở phase (1 Nova, 2 Asterism, 3 Constellation). Runner đang chờ chọn chiêu (STANDBY của bên mình) thì dùng ngay,
-	//	không thì xếp hàng, dùng ở cửa sổ kế tiếp (STANDBY lượt đối thủ hoặc END). false nếu unit không có Star Nexus move
+	//	Unit user dùng Star Nexus ở phase (1 Nova, 2 Asterism, 3 Constellation)
 	public boolean submitStarNexusUse(BattleUnit user, int phase, List<BattleUnit> targets) {
 		StarNexusMove move = (user == null) ? null : user.getStarNexusMove();
 		if (move == null) {
@@ -103,7 +99,7 @@ public class PlayerController implements BattleController {
 		if (!waiting) {
 			return false;
 		}
-		waiting = false;	//	Chỉ nhận một lựa chọn mỗi lần hỏi
+		waiting = false;
 		return decisions.offer(decision);
 	}
 
@@ -119,7 +115,7 @@ public class PlayerController implements BattleController {
 		try {
 			current = decisions.take();
 		} catch (InterruptedException e) {
-			Thread.currentThread().interrupt();		//	Luồng runner bị dừng: coi như kết thúc lượt
+			Thread.currentThread().interrupt();
 			waiting = false;
 			current = Decision.END_TURN;
 		}
@@ -154,7 +150,6 @@ public class PlayerController implements BattleController {
 		return (move == current.move() && current.user() != null) ? current.user() : turn.getBattleUnit();
 	}
 
-	//	Cửa sổ chen ngang: không hỏi, không chờ; lấy lần bấm đã xếp hàng nếu còn dùng được lúc này
 	@Override
 	public StarNexusPerform chooseStarNexus(BattleTurn turn) {
 		for (StarNexusPerform use = pendingStarNexus.poll(); use != null; use = pendingStarNexus.poll()) {

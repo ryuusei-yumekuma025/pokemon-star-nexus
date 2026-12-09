@@ -9,9 +9,6 @@ import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
 import java.util.Random;
 
-//	Earthquake (động đất): pha nạp (bụi dậy quanh chân người ra đòn, mặt đất rung) -> bắn: sóng chấn động dẹt lan trên mặt đất tới từng mục tiêu,
-//	mặt đất dưới chân mục tiêu nứt toác (vết nứt toả ra, rìa sáng đỏ nâu), đá văng lên rồi rơi xuống, bụi cuộn lên rồi tan, vết nứt mờ dần.
-//	Vẽ theo thời gian, không giữ trạng thái; hình dạng vết nứt / đá lấy theo hạt giống cố định nên cùng thời điểm luôn cùng một hình
 public class EarthquakeEffect implements MoveEffect {
 
 	/*------------------------------------------------------------------------------------------------------------------

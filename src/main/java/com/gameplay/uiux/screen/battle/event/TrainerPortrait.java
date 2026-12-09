@@ -10,7 +10,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-//	Ảnh trainer toàn thân ở assets/trainer/<tên>.png, chỉ lấy nửa trên (đầu tới eo) để đặt trong khung giới thiệu chiêu. Có cache; không có file thì null
 public final class TrainerPortrait {
 
 	/*------------------------------------------------------------------------------------------------------------------

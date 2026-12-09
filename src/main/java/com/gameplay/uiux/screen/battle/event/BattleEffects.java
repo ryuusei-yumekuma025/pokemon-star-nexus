@@ -7,7 +7,6 @@ import java.awt.*;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-//	Hiệu ứng nổi trên sân: số sát thương, "Trượt!" trên unit, và biểu ngữ giữa màn hình ("Phase 2!"). Thêm từ luồng nào cũng được, vẽ ở luồng giao diện
 public class BattleEffects {
 
 	/*------------------------------------------------------------------------------------------------------------------

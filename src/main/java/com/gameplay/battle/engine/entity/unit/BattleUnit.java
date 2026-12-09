@@ -130,7 +130,6 @@ public class BattleUnit implements TimeActor {
 			return 0;
 		}
 
-		//	So sánh mode thật chứ không so id: phase mới có thể có mode trùng id với mode của phase cũ
 		StarBattleMode targetMode = this.currentBattlePhase.getModeById(mode);
 		if (targetMode == null || targetMode == this.currentBattleMode) {
 			return 0;
@@ -172,7 +171,6 @@ public class BattleUnit implements TimeActor {
 		return 10 + formChange;
 	}
 
-	//	Máu về 0: sang phase có ordinal lớn hơn gần nhất; không còn thì false (gục). Không đi qua changePhase nên không bị ràng buộc id liền nhau
 	boolean advancePhaseOnDepleted() {
 		int currentOrdinal = currentBattlePhase.getPhaseOrdinal();
 		StarBattlePhase next = getUnitProfile().getStarUnit().getAllPhases().stream()
@@ -249,7 +247,6 @@ public class BattleUnit implements TimeActor {
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Star Nexus (Ultimate)																	*/
 
-	//	Mặc định lấy từ mode hiện tại (StarBattleMode.getStarNexusMove, đổi theo mode / phase); setStarNexusMove ghi đè nếu cần
 	public StarNexusMove getStarNexusMove() {
 		if (starNexusMove != null) {
 			return starNexusMove;
@@ -257,7 +254,6 @@ public class BattleUnit implements TimeActor {
 		return (currentBattleMode == null) ? null : currentBattleMode.getStarNexusMove();
 	}
 
-	//	null = bỏ ghi đè, quay lại dùng move của mode
 	public void setStarNexusMove(StarNexusMove starNexusMove) {
 		this.starNexusMove = starNexusMove;
 	}

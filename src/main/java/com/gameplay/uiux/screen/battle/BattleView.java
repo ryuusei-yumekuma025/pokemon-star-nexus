@@ -19,7 +19,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 
-//	Vẽ sân đấu: nền, thanh HP boss ở trên cùng, hàng đối thủ, hàng bên mình. Nhớ vùng bấm của từng unit để chọn mục tiêu
 public class BattleView {
 
 	private static final int ROW_GAP = 16;							//	Khoảng cách giữa hai ô trong hàng

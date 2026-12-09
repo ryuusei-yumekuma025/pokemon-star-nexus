@@ -9,8 +9,6 @@ import java.awt.Point;
 import java.awt.Polygon;
 import java.awt.Stroke;
 
-//	Viền cầu vồng pastel quanh lục giác (dùng cho chiêu Resonance): dải màu phủ kín cả vòng viền (vàng nhạt - hồng - tím - xanh dương - xanh ngọc - xanh lá), xoay liên tục, phần đầu dải sáng trắng hơn.
-//	Mỗi cạnh lục giác là một nét liền tô gradient tuyến tính nên nét sắc, không nhòe
 public class BorderShimmer {
 
 	/*------------------------------------------------------------------------------------------------------------------
