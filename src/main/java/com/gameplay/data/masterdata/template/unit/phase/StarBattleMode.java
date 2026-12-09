@@ -3,10 +3,12 @@ package com.gameplay.data.masterdata.template.unit.phase;
 import com.gameplay.data.masterdata.data.master.dto.unit.BaseStatDTO;
 import com.gameplay.data.masterdata.data.master.registry.move.combat.PokemonMoveRegistry;
 import com.gameplay.data.masterdata.data.master.registry.move.combat.ResonanceMoveRegistry;
+import com.gameplay.data.masterdata.data.master.registry.move.starnexus.StarNexusMoveRegistry;
 import com.gameplay.data.masterdata.data.master.registry.move.tactic.ItemMoveRegistry;
 import com.gameplay.data.masterdata.data.master.registry.move.tactic.TrainerMoveRegistry;
 import com.gameplay.data.masterdata.data.master.registry.pokemon.PokemonRegistry;
 import com.gameplay.data.masterdata.template.move.Move;
+import com.gameplay.data.masterdata.template.move.starnexus.StarNexusMove;
 import com.gameplay.data.masterdata.template.pokemon.form.PokemonForm;
 import com.gameplay.data.masterdata.template.unit.BaseStat;
 import com.utils.StringUtils;
@@ -23,6 +25,7 @@ public class StarBattleMode {
 	private final String modeCode;
 	private final PokemonForm pokemonForm;
 	private final List<Move> moveset;
+	private final StarNexusMove starNexusMove;
 	private final BaseStat unitBaseStat;
 
 	/*------------------------------------------------------------------------------------------------------------------
@@ -33,6 +36,7 @@ public class StarBattleMode {
 		this.modeCode = builder.modeCode;
 		this.pokemonForm = builder.pokemonForm;
 		this.moveset = List.copyOf(builder.moveset);
+		this.starNexusMove = builder.starNexusMove;
 		this.unitBaseStat = builder.unitBaseStat;
 	}
 
@@ -63,6 +67,10 @@ public class StarBattleMode {
 		return moveClass.cast(getMove(slot));
 	}
 
+	public StarNexusMove getStarNexusMove() {
+		return starNexusMove;
+	}
+
 	public BaseStat getUnitBaseStat() {
 		return unitBaseStat;
 	}
@@ -75,6 +83,7 @@ public class StarBattleMode {
 		private final String modeCode;
 		private final PokemonForm pokemonForm;
 		private final List<Move> moveset = new ArrayList<>();
+		private StarNexusMove starNexusMove;
 		private BaseStat unitBaseStat;
 
 		public Builder(int modeId, String modeCode, String pokemonForm) {
@@ -99,6 +108,13 @@ public class StarBattleMode {
 						this.moveset.add(moveSearch);
 					}
 				}
+			}
+			return this;
+		}
+
+		public Builder setStarNexusMove(String starNexusMove) {
+			if (starNexusMove != null) {
+				this.starNexusMove = StarNexusMoveRegistry.getByCode(starNexusMove);
 			}
 			return this;
 		}

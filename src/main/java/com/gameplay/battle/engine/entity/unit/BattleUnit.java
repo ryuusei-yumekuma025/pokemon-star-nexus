@@ -4,10 +4,12 @@ import com.gameplay.battle.engine.entity.battlefield.BattleField;
 import com.gameplay.battle.engine.entity.turn.actor.TimeActor;
 import com.gameplay.battle.engine.entity.turn.step.EndStepResult;
 import com.gameplay.battle.engine.entity.unit.action.ActionClock;
+import com.gameplay.battle.engine.entity.unit.starnexus.StardustTuning;
 import com.gameplay.battle.engine.entity.unit.profile.UnitProfile;
 import com.gameplay.data.masterdata.attribute.stat.StatType;
 import com.gameplay.data.masterdata.data.config.EnergyConfig;
 import com.gameplay.data.masterdata.template.move.Move;
+import com.gameplay.data.masterdata.template.move.starnexus.StarNexusMove;
 import com.gameplay.data.masterdata.template.unit.phase.StarBattlePhase;
 import com.gameplay.data.masterdata.template.unit.phase.StarBattleMode;
 import com.gameplay.data.play.collection.ownedstarpartner.OwnedStarPartner;
@@ -44,6 +46,9 @@ public class BattleUnit implements TimeActor {
 
 	private final List<Move> baseMoveset;
 	private List<Move> moveset;
+
+	private StarNexusMove starNexusMove;										//	Ghi đè tuyệt kĩ của unit (null = theo mode hiện tại)
+	private final StardustTuning stardustTuning = new StardustTuning();
 
 	public BattleUnit(int slot, boolean isAlly, UnitProfile unitProfile, List<Move> baseMoveset) {
 		this.battleId = ((isAlly) ? "AS_" : "OS_") + String.format("%02d", slot);
@@ -239,6 +244,26 @@ public class BattleUnit implements TimeActor {
 		turnPerformStepSkip = false;
 		action.run();
 		return true;
+	}
+
+	/*------------------------------------------------------------------------------------------------------------------
+	.	Star Nexus (Ultimate)																	*/
+
+	//	Mặc định lấy từ mode hiện tại (StarBattleMode.getStarNexusMove, đổi theo mode / phase); setStarNexusMove ghi đè nếu cần
+	public StarNexusMove getStarNexusMove() {
+		if (starNexusMove != null) {
+			return starNexusMove;
+		}
+		return (currentBattleMode == null) ? null : currentBattleMode.getStarNexusMove();
+	}
+
+	//	null = bỏ ghi đè, quay lại dùng move của mode
+	public void setStarNexusMove(StarNexusMove starNexusMove) {
+		this.starNexusMove = starNexusMove;
+	}
+
+	public StardustTuning getStardustTuning() {
+		return stardustTuning;
 	}
 
 	/*------------------------------------------------------------------------------------------------------------------

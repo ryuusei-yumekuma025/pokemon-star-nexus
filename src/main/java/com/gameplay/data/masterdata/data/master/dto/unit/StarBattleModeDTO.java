@@ -18,7 +18,9 @@ public record StarBattleModeDTO(
 		@JsonProperty("base_stat")
 		BaseStatDTO baseStatDTO,
 		@JsonProperty("moveset")
-		List<String> moveset
+		List<String> moveset,
+		@JsonProperty("star_nexus_move")
+		String starNexusMove
 ) {
 	public StarBattleModeDTO {
 		code = (code != null) ? code : "BASE";
@@ -29,7 +31,8 @@ public record StarBattleModeDTO(
 	public StarBattleMode create() {
 		StarBattleMode.Builder builder = new StarBattleMode.Builder(id, code, pokemonForm)
 				.setBaseStat(baseStatDTO)
-				.setMoveset(moveset);
+				.setMoveset(moveset)
+				.setStarNexusMove(starNexusMove);
 
 		return builder.build();
 	}

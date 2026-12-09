@@ -49,7 +49,7 @@ public class HexCluster {
 		return Math.sqrt(3) * radius;
 	}
 
-	private double spacing() {													//	Khoảng cách giữa tâm hai ô kề nhau
+	public double spacing() {													//	Khoảng cách giữa tâm hai ô kề nhau
 		return cellHeight() + gap;
 	}
 

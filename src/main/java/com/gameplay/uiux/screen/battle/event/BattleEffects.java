@@ -16,12 +16,13 @@ public class BattleEffects {
 	private static final long FLOAT_MS = 1000;
 	private static final long BANNER_MS = 1800;
 	private static final int RISE = 50;
+	private static final int LINE_HEIGHT = 30;									//	Khoảng cách giữa các dòng chữ nổi trên cùng một unit
 
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Fields																											*/
 
 	//	unit null = biểu ngữ giữa màn hình
-	private record Item(BattleUnit unit, String text, Color color, long start, long duration) {
+	private record Item(BattleUnit unit, String text, Color color, long start, long duration, int line) {
 	}
 
 	private final List<Item> items = new CopyOnWriteArrayList<>();
@@ -30,11 +31,16 @@ public class BattleEffects {
 	.	Add																												*/
 
 	public void add(BattleUnit unit, String text, Color color) {
-		items.add(new Item(unit, text, color, System.currentTimeMillis(), FLOAT_MS));
+		addLine(unit, text, color, 0);
+	}
+
+	//	Như add nhưng xếp xuống dòng thứ line (0 = dòng số sát thương, 1 = ngay dưới nó...) để hai chữ nổi trên cùng một unit không đè nhau
+	public void addLine(BattleUnit unit, String text, Color color, int line) {
+		items.add(new Item(unit, text, color, System.currentTimeMillis(), FLOAT_MS, line));
 	}
 
 	public void addBanner(String text) {
-		items.add(new Item(null, text, new Color(255, 220, 90), System.currentTimeMillis(), BANNER_MS));
+		items.add(new Item(null, text, new Color(255, 220, 90), System.currentTimeMillis(), BANNER_MS, 0));
 	}
 
 	public boolean isActive() {
@@ -62,7 +68,7 @@ public class BattleEffects {
 
 			Rectangle bounds = view.boundsOf(item.unit());
 			if (bounds != null) {
-				drawText(g, item.text(), bounds.x + bounds.width / 2, bounds.y + bounds.height / 2 - Math.round(RISE * t), 26f, item.color(), alpha);
+				drawText(g, item.text(), bounds.x + bounds.width / 2, bounds.y + bounds.height / 2 - Math.round(RISE * t) + item.line() * LINE_HEIGHT, 26f, item.color(), alpha);
 			}
 		}
 	}

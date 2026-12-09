@@ -207,4 +207,9 @@ public class BattleView {
 			out.add(new Hit(new Rectangle(x, y, UnitPanel.WIDTH, UnitPanel.HEIGHT), unit));
 		}
 	}
+
+	//	Đòn đang bay: giữ thanh HP của unit ở mức trước đòn tới khi chạm (ms); depletesPhase: đòn làm cạn HP phase nên thanh phải tụt hết trước khi đầy lại
+	public void holdHp(BattleUnit unit, int damage, long millis, boolean depletesPhase) {
+		hpDisplay.hold(unit, damage, millis, depletesPhase);
+	}
 }

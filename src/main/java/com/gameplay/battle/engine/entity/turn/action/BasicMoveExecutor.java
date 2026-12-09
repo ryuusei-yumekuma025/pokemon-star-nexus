@@ -11,6 +11,7 @@ import com.gameplay.battle.engine.entity.unit.BattleUnit;
 import com.gameplay.battle.engine.rule.SyncEtherRestore;
 import com.gameplay.data.masterdata.attribute.move.MoveCategory;
 import com.gameplay.data.masterdata.template.move.Move;
+import com.gameplay.data.masterdata.template.move.starnexus.StarNexusMove;
 import com.gameplay.data.masterdata.template.move.combat.CombatMove;
 import com.gameplay.data.masterdata.template.move.tactic.TacticMove;
 
@@ -65,6 +66,37 @@ public class BasicMoveExecutor implements MoveExecutor {
 			target.getPartnerPokemon().takeDamage(result.damage());
 			int restored = syncEtherRestore.applyTargeted(user, target, true);
 			turn.recordHitResult(MoveHitResult.hit(target, result, restored));
+		}
+
+		//	Stardust tuning của rank vừa dùng: nạp stardust một lần cho cả bên (người dùng là nguồn nạp), dù chiêu trúng hay trượt
+		int tuning = move.getStardustTuning(rank);
+		if (tuning > 0) {
+			battleField.getSide(user).addStardust(user, tuning);
+		}
+	}
+
+	//	Tuyệt kĩ: sức mạnh theo phase, luôn trúng (không xét độ chính xác), cùng công thức sát thương với chiêu thường
+	@Override
+	public void executeStarNexus(BattleTurn turn, BattleUnit user, StarNexusMove move, int phase, List<BattleUnit> targets) {
+		List<BattleUnit> activeTargets = targets.stream().filter(target -> !target.isFainted()).toList();
+		if (activeTargets.isEmpty()) {
+			return;
+		}
+
+		BattleField battleField = user.getBattleField();
+		BattleDamageCalculator calculator = battleField.getDamageCalculator();
+		SyncEtherRestore syncEtherRestore = battleField.getSyncEtherRestore();
+		int power = move.getBasePower(phase);
+
+		for (BattleUnit target : activeTargets) {
+			DamageContext damageContext = new DamageContext(user, target, move.getMovePrototype(), MoveMasteryRankSelection.MIN_MASTERY_RANK, activeTargets.size());
+
+			DamageResult result = calculator.calculate(damageContext, power);
+			if (result.damage() > 0) {
+				target.getPartnerPokemon().takeDamage(result.damage());
+			}
+			int restored = syncEtherRestore.applyTargeted(user, target, true);
+			turn.recordStarNexusHit(MoveHitResult.hit(target, result, restored));
 		}
 	}
 

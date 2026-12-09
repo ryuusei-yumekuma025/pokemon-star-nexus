@@ -6,9 +6,11 @@ import com.gameplay.battle.engine.entity.turn.queue.BattleActionQueue;
 import com.gameplay.battle.engine.entity.turn.step.*;
 import com.gameplay.battle.engine.entity.unit.BattleTrainer;
 import com.gameplay.battle.engine.entity.unit.BattleUnit;
+import com.gameplay.battle.engine.entity.unit.starnexus.StardustTuning;
 import com.gameplay.data.masterdata.attribute.move.MoveTarget;
 import com.gameplay.data.masterdata.template.move.Move;
 import com.gameplay.data.masterdata.template.move.combat.CombatMove;
+import com.gameplay.data.masterdata.template.move.starnexus.StarNexusMove;
 import com.gameplay.data.masterdata.template.move.tactic.TacticMove;
 
 import java.util.*;
@@ -38,6 +40,11 @@ public class BattleTurn {
 	private CombatMove selectedCombatCommand;
 	private List<BattleUnit> selectedTargets = List.of();
 	private int selectedMoveMasteryRank;
+
+	private final List<MoveHitResult> starNexusHits = new ArrayList<>();		//	Các lần trúng của lần dùng Star Nexus gần nhất
+	private BattleUnit starNexusUser;										//	Người vừa dùng Star Nexus (có thể không phải chủ lượt)
+	private StarNexusMove starNexusUsed;										//	Star Nexus move vừa dùng (null = chưa dùng trong lượt này)
+	private int starNexusPhase;
 
 	private final StartStepResult startStepResult = new StartStepResult();
 	private final List<MoveHitResult> hitResults = new ArrayList<>();
@@ -251,6 +258,81 @@ public class BattleTurn {
 	}
 
 	/*------------------------------------------------------------------------------------------------------------------
+	.	Star Nexus (Ultimate)																	*/
+
+	//	Cửa sổ dùng tuyệt kĩ: lúc đang chọn (STANDBY) hoặc ngay bước END của lượt này, dù lượt của ai (không mất lượt, không đổi bước)
+	public boolean isStarNexusWindow() {
+		return started && !finished && !isBattleOver() && (turnStep == TurnStep.STANDBY || turnStep == TurnStep.END);
+	}
+
+	//	Phase 1 (Nova) / 2 (Asterism) / 3 (Constellation) có dữ liệu không (move có thể thiếu phase)
+	public boolean hasStarNexusPhase(BattleUnit user, int phase) {
+		StarNexusMove move = (user == null) ? null : user.getStarNexusMove();
+		return move != null && move.hasPhase(phase);
+	}
+
+	public MoveTarget getStarNexusTarget(BattleUnit user, int phase) {
+		return hasStarNexusPhase(user, phase) ? user.getStarNexusMove().getMoveTarget(phase) : null;
+	}
+
+	//	user (bất kỳ unit nào còn sống) dùng được phase này lúc này không: trong cửa sổ và đủ nova
+	public boolean canUseStarNexus(BattleUnit user, int phase) {
+		return isStarNexusWindow() && !user.isFainted() && hasStarNexusPhase(user, phase) && user.getStardustTuning().canUse(phase);
+	}
+
+	public boolean canUseAnyStarNexus(BattleUnit user) {
+		for (int phase = 1; phase <= StardustTuning.PHASES; ++phase) {
+			if (canUseStarNexus(user, phase)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public boolean useStarNexus(BattleUnit user, int phase, List<BattleUnit> targets) {
+		if (user == null || !canUseStarNexus(user, phase)) {
+			return false;
+		}
+
+		Optional<List<BattleUnit>> resolved = resolveTargets(user, getStarNexusTarget(user, phase), targets);
+		if (resolved.isEmpty()) {
+			return false;
+		}
+
+		BattleField battleField = battleUnit.getBattleField();
+		if (battleField == null) {
+			user.getStardustTuning().consume(phase);
+		} else {
+			battleField.getSide(user).consumeStardust(user, phase);		//	Tiêu nova của cả bên (trừ unit khoá dùng)
+		}
+
+		starNexusHits.clear();
+		starNexusUser = user;
+		starNexusUsed = user.getStarNexusMove();
+		starNexusPhase = phase;
+
+		if (battleField != null) {
+			battleField.getMoveExecutor().executeStarNexus(this, user, starNexusUsed, phase, resolved.get());
+		}
+		checkBattleResult();
+		return true;
+	}
+
+	public boolean recordStarNexusHit(MoveHitResult hitResult) {
+		if (hitResult == null || starNexusUsed == null) {
+			return false;
+		}
+
+		starNexusHits.add(hitResult);
+		return true;
+	}
+
+	//	Kết quả lần dùng Star Nexus gần nhất của lượt này; null nếu chưa dùng
+	public StarNexusResult getStarNexusResult() {
+		return (starNexusUsed == null) ? null : new StarNexusResult(starNexusUser, starNexusUsed, starNexusPhase, starNexusHits);
+	}
+
+	/*------------------------------------------------------------------------------------------------------------------
 	.	Perform Step																									*/
 
 	public boolean canPerformStep() {
@@ -363,6 +445,10 @@ public class BattleTurn {
 	}
 
 	private Optional<List<BattleUnit>> resolveTargets(Move move, List<BattleUnit> targets) {
+		return resolveTargets(battleUnit, getMoveTarget(move), targets);
+	}
+
+	private Optional<List<BattleUnit>> resolveTargets(BattleUnit user, MoveTarget moveTarget, List<BattleUnit> targets) {
 		List<BattleUnit> chosen = (targets == null)
 				? List.of()
 				: targets.stream().filter(Objects::nonNull).distinct().toList();
@@ -370,7 +456,7 @@ public class BattleTurn {
 		BattleField battleField = battleUnit.getBattleField();
 		return (battleField == null)
 				? Optional.of(chosen)
-				: battleField.getTargetResolver().resolve(battleUnit, getMoveTarget(move), chosen);
+				: battleField.getTargetResolver().resolve(user, moveTarget, chosen);
 	}
 
 	private boolean canCost(int syncEtherCost) {

@@ -64,8 +64,7 @@ public final class GameApp {
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Constructor																										*/
 
-	private GameApp() {
-	}
+	private GameApp() {}
 
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Entry Point																										*/
@@ -217,7 +216,7 @@ public final class GameApp {
 		List<OwnedStarPartner<?>> owned = new ArrayList<>(
 				gameSession.getPlayProfile().getTeamPresetStorage().getActiveTeamPreset().getStarPartners());
 
-		Stage stage = StageRegistry.getStageByCode("LEGENDARY_CHALLENEGE_RED_WINGS_TO_HIGH_SKY_LATIAS");
+		Stage stage = StageRegistry.getStageByCode("LEGENDARY_CHALLENEGE_KING_OF_REBORN_SACRED_FLAME_ENTEI");
 		List<EnemyProfile> enemyProfiles = stage.getStageRoundList().getFirst().getEnemyProfileList();
 
 		BattleField field = new BattleField();

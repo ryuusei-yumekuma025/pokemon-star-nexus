@@ -6,9 +6,11 @@ import com.gameplay.battle.engine.entity.turn.action.MoveMasteryRankSelection;
 import com.gameplay.battle.engine.entity.unit.BattleUnit;
 import com.gameplay.data.masterdata.template.move.Move;
 import com.gameplay.data.masterdata.template.move.combat.CombatMove;
+import com.gameplay.data.masterdata.template.move.starnexus.StarNexusMove;
 
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.Consumer;
 
@@ -17,14 +19,19 @@ public class PlayerController implements BattleController {
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Decision																										*/
 
-	public record Decision(Move move, List<BattleUnit> targets, int masteryRank) {
+	//	user: chỉ dùng cho Star Nexus move (unit nào dùng, có thể không phải chủ lượt); null = chủ lượt
+	public record Decision(Move move, List<BattleUnit> targets, int masteryRank, BattleUnit user) {
 
-		public static final Decision END_TURN = new Decision(null, List.of(), MoveMasteryRankSelection.MIN_MASTERY_RANK);
+		public static final Decision END_TURN = new Decision(null, List.of(), MoveMasteryRankSelection.MIN_MASTERY_RANK, null);
 
-		public static final Decision ESCAPE = new Decision(null, List.of(), MoveMasteryRankSelection.MIN_MASTERY_RANK);
+		public static final Decision ESCAPE = new Decision(null, List.of(), MoveMasteryRankSelection.MIN_MASTERY_RANK, null);
 
 		public Decision {
 			targets = (targets == null) ? List.of() : List.copyOf(targets);
+		}
+
+		public Decision(Move move, List<BattleUnit> targets, int masteryRank) {
+			this(move, targets, masteryRank, null);
 		}
 	}
 
@@ -35,6 +42,7 @@ public class PlayerController implements BattleController {
 	private volatile boolean waiting;
 	private Decision current = Decision.END_TURN;
 	private volatile Consumer<BattleTurn> decisionRequestListener = turn -> {};
+	private final java.util.Queue<StarNexusPerform> pendingStarNexus = new ConcurrentLinkedQueue<>();		//	Tuyệt kĩ bấm lúc runner chưa chờ: dùng ở cửa sổ kế tiếp (STANDBY đối thủ / END)
 
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Listener																										*/
@@ -63,11 +71,31 @@ public class PlayerController implements BattleController {
 		return submit(move, targets, MoveMasteryRankSelection.MIN_MASTERY_RANK);
 	}
 
+	//	Unit user dùng Star Nexus ở phase (1 Nova, 2 Asterism, 3 Constellation). Runner đang chờ chọn chiêu (STANDBY của bên mình) thì dùng ngay,
+	//	không thì xếp hàng, dùng ở cửa sổ kế tiếp (STANDBY lượt đối thủ hoặc END). false nếu unit không có Star Nexus move
+	public boolean submitStarNexusUse(BattleUnit user, int phase, List<BattleUnit> targets) {
+		StarNexusMove move = (user == null) ? null : user.getStarNexusMove();
+		if (move == null) {
+			return false;
+		}
+
+		if (!offer(new Decision(move, targets, phase, user))) {
+			pendingStarNexus.add(new StarNexusPerform(user, phase, targets));
+		}
+		return true;
+	}
+
+	//	Huỷ tuyệt kĩ của user đang xếp hàng chờ cửa sổ; true nếu có bỏ được (đã được runner nhận thì không huỷ được)
+	public boolean cancelStarNexusUse(BattleUnit user) {
+		return pendingStarNexus.removeIf(use -> use.user() == user);
+	}
+
 	public boolean endTurn() {
 		return offer(Decision.END_TURN);
 	}
 
 	public boolean escape() {
+		pendingStarNexus.clear();
 		return offer(Decision.ESCAPE);
 	}
 
@@ -114,5 +142,26 @@ public class PlayerController implements BattleController {
 	@Override
 	public int chooseMasteryRank(BattleTurn turn, CombatMove move) {
 		return (move == current.move()) ? current.masteryRank() : MoveMasteryRankSelection.MIN_MASTERY_RANK;
+	}
+
+	@Override
+	public int chooseStarNexusPhase(BattleTurn turn, StarNexusMove move) {
+		return (move == current.move()) ? current.masteryRank() : MoveMasteryRankSelection.MIN_MASTERY_RANK;
+	}
+
+	@Override
+	public BattleUnit chooseStarNexusUser(BattleTurn turn, StarNexusMove move) {
+		return (move == current.move() && current.user() != null) ? current.user() : turn.getBattleUnit();
+	}
+
+	//	Cửa sổ chen ngang: không hỏi, không chờ; lấy lần bấm đã xếp hàng nếu còn dùng được lúc này
+	@Override
+	public StarNexusPerform chooseStarNexus(BattleTurn turn) {
+		for (StarNexusPerform use = pendingStarNexus.poll(); use != null; use = pendingStarNexus.poll()) {
+			if (turn.canUseStarNexus(use.user(), use.phase())) {
+				return use;
+			}
+		}
+		return null;
 	}
 }

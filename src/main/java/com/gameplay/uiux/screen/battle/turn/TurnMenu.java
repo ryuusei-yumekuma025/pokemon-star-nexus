@@ -3,9 +3,11 @@ package com.gameplay.uiux.screen.battle.turn;
 import com.gameplay.battle.engine.entity.turn.BattleTurn;
 import com.gameplay.battle.engine.entity.unit.BattleTrainer;
 import com.gameplay.battle.engine.entity.unit.BattleUnit;
+import com.gameplay.battle.engine.entity.unit.starnexus.StardustTuning;
 import com.gameplay.data.masterdata.template.move.Move;
 import com.gameplay.data.masterdata.template.move.combat.CombatMove;
 import com.gameplay.data.masterdata.template.move.combat.resonance.ResonanceMove;
+import com.gameplay.data.masterdata.template.move.starnexus.StarNexusMove;
 import com.gameplay.data.masterdata.template.move.tactic.TacticMove;
 import com.gameplay.uiux.screen.battle.hp.OutlinedText;
 import com.gameplay.uiux.screen.battle.move.BorderShimmer;
@@ -20,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.ObjIntConsumer;
 
 //	Menu lượt của người chơi: tên unit, các nút chiêu (mờ nếu không dùng được) và nút Kết thúc lượt và nút Bỏ chạy
 public class TurnMenu {
@@ -36,6 +39,11 @@ public class TurnMenu {
 	private static final int TACTIC_MAX = 4;									//	Số chiêu Tactic tối đa
 	private static final double ACTION_SCALE = 0.6;							//	Ô chức năng (Kết thúc lượt / Bỏ chạy) là lục giác nhỏ đặt ở hai góc trống của cụm
 	private static final int COMBAT_INDEX = 1;									//	Chỉ số nút ở menu gốc: Tactic (0, dưới trái), Combat (1, trên trái), End (2, phải)
+	private static final int NEXUS_INDEX = 3;									//	Star Nexus (ultimate): ô thứ 4 của menu gốc, nằm trên ô End, chỉ hiện khi unit có Star Nexus move
+	private static final double COS30 = Math.sqrt(3) / 2;
+	private static final double[][] FAN_NEXUS = {{-COS30, -0.5}, {0, -1}, {-COS30, -1.5}};	//	Ba chế độ nổi lên phía trên bên trái: Nova, Asterism, Constellation
+	private static final String NEXUS_ICON = "ui/battle/icon/nexus.png";
+	private static final String[] ROOT_NAMES = {"Tactic", "Combat", "Kết thúc lượt", "Star Nexus"};
 	private static final int ROOT_COUNT = 3;									//	Menu gốc: tam giác liền khối ở dưới cùng bên phải - cột trái Combat (trên) / Tactic (dưới), End ở bên phải
 	private static final long POP_NANOS = 320_000_000L;							//	Thời gian các ô chiêu "nổi" ra khỏi nút Quay lại
 	private static final long POP_STAGGER_NANOS = 45_000_000L;					//	Mỗi ô nổi trễ hơn ô trước chừng này
@@ -59,6 +67,8 @@ public class TurnMenu {
 	private static final Color CELL_EDGE = new Color(10, 24, 60);
 	private static final Color COMBAT_TOP = new Color(228, 78, 78);			//	Màu "chiến đấu": đỏ thẫm, để icon đỏ cam nổi lên
 	private static final Color COMBAT_BOTTOM = new Color(164, 40, 52);
+	private static final Color NEXUS_TOP = new Color(150, 96, 232);
+	private static final Color NEXUS_BOTTOM = new Color(86, 52, 170);
 	private static final Color END_TOP = new Color(252, 204, 84);
 	private static final Color END_BOTTOM = new Color(214, 134, 36);
 	private static final Color BACK_TOP = new Color(96, 110, 134);				//	Ô giữa "Quay lại": xám xanh, luôn hiện
@@ -78,10 +88,10 @@ public class TurnMenu {
 	private final HexCluster cluster = new HexCluster(CELL_RADIUS, CELL_GAP);
 
 	private enum Mode {
-		ROOT, COMBAT, TACTIC, RANK												//	RANK: menu chọn rank của một chiêu Combat (mỗi ô một rank, hiện tên theo rank)
+		ROOT, COMBAT, TACTIC, RANK, NEXUS												//	RANK: menu chọn rank của một chiêu Combat (mỗi ô một rank, hiện tên theo rank)
 	}
 
-	private final HexIcon[] rootIcons = {new HexIcon(TACTIC_ICON), new HexIcon(COMBAT_ICON), new HexIcon(END_ICON)};	//	Icon của Tactic / Combat / End (null = không icon)
+	private final HexIcon[] rootIcons = {new HexIcon(TACTIC_ICON), new HexIcon(COMBAT_ICON), new HexIcon(END_ICON), new HexIcon(NEXUS_ICON)};	//	Icon của Tactic / Combat / End (null = không icon)
 	private Mode mode = Mode.ROOT;											//	ROOT: ba nút Combat / Tactic / End; COMBAT, TACTIC: cụm chiêu của nhóm đó
 	private final Runnable backAction = this::back;							//	Giữ một đối tượng cố định để nhận ra ô "Quay lại" đang rê chuột
 	private volatile long closingAt = 0;										//	Lúc bắt đầu thu các ô chiêu về nút gốc (0 = không đang thu)
@@ -96,6 +106,12 @@ public class TurnMenu {
 	private boolean[] rankUsable = {};									//	Rank nào dùng được (đủ ether...) tại lúc mở menu rank
 	private List<Polygon> moveShapes = List.of();						//	Hình lục giác của từng ô chiêu ở lần vẽ gần nhất (để rê chuột)
 	private volatile BattleTurn shownTurn;
+
+	private Function<BattleUnit, StarNexusMove> nexusMoveOf = unit -> null;			//	Star Nexus move của unit (null = không có, ô Nexus không hiện)
+	private Function<BattleUnit, StardustTuning> stardustTuningOf = unit -> null;			//	Thanh nạp stardust / nova của unit
+	private ObjIntConsumer<StarNexusMove> onNexusPicked;							//	Bước sau: chọn mục tiêu rồi ra đòn ở phase đã chọn (1 Nova, 2 Asterism, 3 Constellation)
+	private StarNexusMove nexusMove;												//	Star Nexus move / thanh nạp của unit đang đến lượt (lần vẽ gần nhất)
+	private StardustTuning stardustTuning;
 
 	private record ActionHit(Polygon shape, Runnable action) {
 	}
@@ -127,6 +143,14 @@ public class TurnMenu {
 		this(unitName, MoveNameResolver.ofMove(moveName), onMovePicked, onEndTurn, null);
 	}
 
+	//	Gắn Star Nexus (ultimate) vào menu; không gọi thì menu như cũ
+	public void setNexus(Function<BattleUnit, StarNexusMove> moveOf, Function<BattleUnit, StardustTuning> chargeOf,
+						 ObjIntConsumer<StarNexusMove> onPicked) {
+		this.nexusMoveOf = moveOf;
+		this.stardustTuningOf = chargeOf;
+		this.onNexusPicked = onPicked;
+	}
+
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Rendering																										*/
 
@@ -152,12 +176,17 @@ public class TurnMenu {
 		combat = capped(combat, HexCluster.MAX);
 		tactic = capped(tactic, TACTIC_MAX);
 		lastCombat = combat;
-		if (mode == Mode.COMBAT && combat.isEmpty() || mode == Mode.TACTIC && tactic.isEmpty() || mode == Mode.RANK && rankMove == null) {
+		nexusMove = nexusMoveOf.apply(actor);
+		stardustTuning = (nexusMove == null) ? null : stardustTuningOf.apply(actor);
+		if (stardustTuning == null) {
+			nexusMove = null;
+		}
+		if (mode == Mode.COMBAT && combat.isEmpty() || mode == Mode.TACTIC && tactic.isEmpty() || mode == Mode.RANK && rankMove == null || mode == Mode.NEXUS && nexusMove == null) {
 			mode = Mode.ROOT;
 		}
 
 		if (closingAt != 0 && mode != Mode.ROOT) {									//	Thu xong (ô cuối đã chui hẳn vào nút) thì mới về menu gốc
-			int count = (mode == Mode.RANK) ? rankNumbers.length : (mode == Mode.COMBAT ? combat : tactic).size();
+			int count = (mode == Mode.NEXUS) ? StardustTuning.PHASES : (mode == Mode.RANK) ? rankNumbers.length : (mode == Mode.COMBAT ? combat : tactic).size();
 			if (System.nanoTime() - closingAt > POP_NANOS + Math.max(0, count - 1) * POP_STAGGER_NANOS) {
 				finishClose();
 			}
@@ -170,14 +199,26 @@ public class TurnMenu {
 
 		if (mode == Mode.ROOT) {
 			shownMoves = List.of();
-			focus = Math.max(0, Math.min(focus, ROOT_COUNT - 1));
+			focus = Math.max(0, Math.min(focus, rootCount() - 1));
 			paintRoot(g, combat, tactic, right, bottom);
 		} else {
-			shownMoves = (mode == Mode.RANK) ? Collections.nCopies(rankNumbers.length, rankMove) : (mode == Mode.COMBAT ? combat : tactic);
+			shownMoves = (mode == Mode.NEXUS) ? Collections.nCopies(StardustTuning.PHASES, nexusMove)
+					: (mode == Mode.RANK) ? Collections.nCopies(rankNumbers.length, rankMove) : (mode == Mode.COMBAT ? combat : tactic);
 			focus = Math.max(0, Math.min(focus, shownMoves.size() - 1));
 			paintMoves(g, turn, right, bottom);
 		}
 		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, oldAa == null ? RenderingHints.VALUE_ANTIALIAS_DEFAULT : oldAa);
+	}
+
+	private int rootCount() {															//	3 nút, thêm Star Nexus nếu unit có
+		return nexusMove == null ? ROOT_COUNT : ROOT_COUNT + 1;
+	}
+
+	//	Tâm các nút gốc: tam giác 3 ô + ô Star Nexus nằm ngay trên ô End
+	private Point[] rootCenters(int right, int bottom) {
+		Point[] triangle = cluster.triangleCenters(right, bottom);
+		Point nexus = new Point(triangle[2].x, (int) Math.round(triangle[2].y - cluster.spacing()));
+		return new Point[]{triangle[0], triangle[1], triangle[2], nexus};
 	}
 
 	private static List<Move> capped(List<Move> moves, int max) {					//	Combat tối đa 6 chiêu, Tactic tối đa 4
@@ -186,19 +227,22 @@ public class TurnMenu {
 
 	//	Menu gốc: ba lục giác lớn Combat / Tactic / End (nhóm không có chiêu thì mờ và không bấm được)
 	private void paintRoot(Graphics2D g, List<Move> combat, List<Move> tactic, int right, int bottom) {
-		String[] names = {"Tactic", "Combat", "Kết thúc lượt"};
+		String[] names = ROOT_NAMES;
 		List<Runnable> actions = new ArrayList<>();
 		actions.add(tactic.isEmpty() ? null : () -> enter(Mode.TACTIC));
 		actions.add(combat.isEmpty() ? null : () -> enter(Mode.COMBAT));
 		actions.add(onEndTurn);
+		if (nexusMove != null) {
+			actions.add(stardustTuning.getNova() > 0 ? () -> enter(Mode.NEXUS) : null);			//	Chưa có nova nào thì mờ, không bấm được
+		}
 
-		Color[] rootTop = {CELL_TOP, COMBAT_TOP, END_TOP};							//	Màu nền của Tactic / Combat / End
-		Color[] rootBottom = {CELL_BOTTOM, COMBAT_BOTTOM, END_BOTTOM};
+		Color[] rootTop = {CELL_TOP, COMBAT_TOP, END_TOP, NEXUS_TOP};							//	Màu nền của Tactic / Combat / End
+		Color[] rootBottom = {CELL_BOTTOM, COMBAT_BOTTOM, END_BOTTOM, NEXUS_BOTTOM};
 		Point[] triangle = cluster.triangleCenters(right, bottom);
-		Point[] rowCenters = {triangle[0], triangle[1], triangle[2]};		//	Tactic (dưới trái), Combat (trên trái), End (phải, giữa)
+		Point[] rowCenters = rootCenters(right, bottom);		//	Tactic (dưới trái), Combat (trên trái), End (phải, giữa)
 		List<Polygon> shapes = new ArrayList<>();
 		List<Point> centers = new ArrayList<>();
-		for (int i = 0; i < ROOT_COUNT; i++) {
+		for (int i = 0; i < rootCount(); i++) {
 			Point c = rowCenters[i];
 			Polygon shape = cluster.shape(c.x, c.y, 0);
 			centers.add(c);
@@ -206,7 +250,7 @@ public class TurnMenu {
 			paintCellBackground(g, shape, c, rootTop[i], rootBottom[i]);
 		}
 
-		for (int i = 0; i < ROOT_COUNT; i++) {
+		for (int i = 0; i < rootCount(); i++) {
 			if (actions.get(i) == null) {
 				g.setColor(new Color(0, 0, 0, 140));
 				g.fillPolygon(shapes.get(i));
@@ -236,13 +280,15 @@ public class TurnMenu {
 	//	Nhóm đang mở: nút Combat/Tactic giữ nguyên chỗ (bấm lần nữa thì thu vào), các chiêu nổi ra quanh nút đó
 	private void paintMoves(Graphics2D g, BattleTurn turn, int right, int bottom) {
 		boolean combatOpen = (mode == Mode.COMBAT || mode == Mode.RANK);
-		int rootIndex = combatOpen ? COMBAT_INDEX : 0;
-		Point hub = cluster.triangleCenters(right, bottom)[rootIndex];
-		Point[] targets = (mode == Mode.RANK)
+		boolean nexusOpen = (mode == Mode.NEXUS);
+		int rootIndex = nexusOpen ? NEXUS_INDEX : (combatOpen ? COMBAT_INDEX : 0);
+		Point hub = rootCenters(right, bottom)[rootIndex];
+		Point[] targets = nexusOpen ? cluster.fanAt(hub, shownMoves.size(), FAN_NEXUS)
+				: (mode == Mode.RANK)
 				? cluster.fanAt(hub, shownMoves.size(), HexCluster.FAN_RANK)			//	Rank 1 chéo trái trên, 2 chéo trái dưới, 3 dưới
 				: cluster.fanAround(hub, shownMoves.size(), combatOpen ? HexCluster.FAN_FULL : HexCluster.FAN_UPPER);
-		Color top = combatOpen ? COMBAT_TOP : CELL_TOP;
-		Color bottomColor = combatOpen ? COMBAT_BOTTOM : CELL_BOTTOM;
+		Color top = nexusOpen ? NEXUS_TOP : (combatOpen ? COMBAT_TOP : CELL_TOP);
+		Color bottomColor = nexusOpen ? NEXUS_BOTTOM : (combatOpen ? COMBAT_BOTTOM : CELL_BOTTOM);
 		long now = System.nanoTime();
 		long elapsed = now - openedAt;
 		long closing = (closingAt == 0) ? -1 : now - closingAt;						//	>= 0: đang thu vào
@@ -314,7 +360,7 @@ public class TurnMenu {
 		Polygon hubShape = cluster.shape(hub.x, hub.y, 0);
 		paintCellBackground(g, hubShape, hub, top, bottomColor);
 		if (rootIcons[rootIndex].isEmpty()) {
-			paintName(g, hub, combatOpen ? "Combat" : "Tactic");
+			paintName(g, hub, ROOT_NAMES[rootIndex]);
 		} else {
 			rootIcons[rootIndex].paint(g, hub.x, hub.y, ICON_SIZE);
 		}
@@ -397,6 +443,9 @@ public class TurnMenu {
 	private static MoveTypeStyle styleOf(Move move) {
 		if (move instanceof CombatMove combatMove && combatMove.getMoveType() != null) {
 			return MoveTypeStyle.of(combatMove.getMoveType().name());
+		}
+		if (move instanceof StarNexusMove nexus && nexus.getMoveType() != null) {				//	Star Nexus move: màu theo hệ của chiêu gốc
+			return MoveTypeStyle.of(nexus.getMoveType().name());
 		}
 		return null;
 	}
@@ -550,7 +599,11 @@ public class TurnMenu {
 
 		int points = Math.max(0, trainer.getTacticPoint(move));
 		Integer max = trainer.getMaxTacticPoint().get(move.getMoveCode());
-		String text = (max == null) ? String.valueOf(points) : points + "/" + max;			//	Còn / tối đa
+		paintBadge(g, c, (max == null) ? String.valueOf(points) : points + "/" + max, points > 0);		//	Còn / tối đa
+	}
+
+	//	Khối chữ nhật bo góc xám sát cạnh dưới ô; bright = chữ trắng, ngược lại chữ đỏ nhạt
+	private void paintBadge(Graphics2D g, Point c, String text, boolean bright) {
 		g.setFont(ScreenFonts.MOVE.deriveFont(Font.BOLD, 15f));
 		FontMetrics fm = g.getFontMetrics();
 		int height = 18;
@@ -562,11 +615,14 @@ public class TurnMenu {
 		g.setColor(new Color(62, 66, 80, 235));										//	Không viền, nền xám đậm (đặc như thường), góc bo nhỏ
 		g.fillRoundRect(x, y, width, height, 10, 10);
 		drawOutlined(g, text, c.x - fm.stringWidth(text) / 2, y + (height + fm.getAscent()) / 2 - 2, 15f,
-				points > 0 ? Color.WHITE : new Color(255, 150, 150), new Color(8, 14, 36, 235), null);
+				bright ? Color.WHITE : new Color(255, 150, 150), new Color(8, 14, 36, 235), null);
 	}
 
 	//	Ô i còn dùng được không: ở menu rank thì xét theo rank của ô đó, ở danh sách chiêu thì xét theo rank đang chọn
 	private boolean usableAt(BattleTurn turn, int i) {
+		if (mode == Mode.NEXUS) {
+			return turn.canUseStarNexus(turn.getBattleUnit(), i + 1);
+		}
 		if (mode == Mode.RANK) {
 			return i < rankUsable.length && rankUsable[i];
 		}
@@ -575,6 +631,9 @@ public class TurnMenu {
 
 	//	Nhãn ô i: ở menu rank là tên theo rank của ô (tên chiêu • tên rank); ở danh sách chiêu chỉ hiện tên chiêu (phần trước dấu nối)
 	private String labelAt(BattleTurn turn, int i) {
+		if (mode == Mode.NEXUS) {
+			return StardustTuning.labelOf(i + 1);
+		}
 		if (mode == Mode.RANK) {
 			return moveName.nameOf(rankMove, rankNumbers[i]);
 		}
@@ -631,6 +690,14 @@ public class TurnMenu {
 		BattleTurn turn = shownTurn;
 		if (turn == null || i < 0 || i >= shownMoves.size()) {
 			return false;
+		}
+
+		if (mode == Mode.NEXUS) {
+			if (!usableAt(turn, i) || onNexusPicked == null) {
+				return false;
+			}
+			onNexusPicked.accept(nexusMove, i + 1);
+			return true;
 		}
 
 		if (mode == Mode.RANK) {
@@ -760,7 +827,7 @@ public class TurnMenu {
 			focus = Math.max(0, shownTurn == null ? 0 : comboIndexOf(picked));
 			return;
 		}
-		focus = (mode == Mode.COMBAT) ? COMBAT_INDEX : 0;
+		focus = (mode == Mode.COMBAT) ? COMBAT_INDEX : (mode == Mode.NEXUS ? NEXUS_INDEX : 0);
 		mode = Mode.ROOT;
 	}
 

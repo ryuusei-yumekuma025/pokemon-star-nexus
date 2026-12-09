@@ -7,6 +7,7 @@ import com.gameplay.uiux.screen.battle.BattleView;
 import com.gameplay.uiux.screen.battle.sprite.animation.sleep.SleepBubbles;
 import com.gameplay.uiux.screen.battle.sprite.onturn.TurnRing;
 import com.gameplay.uiux.screen.battle.sprite.target.AimRing;
+import com.gameplay.uiux.screen.battle.sprite.starnexus.NexusAura;
 
 import java.awt.*;
 import java.util.IdentityHashMap;
@@ -37,6 +38,7 @@ public class BattleSprites {
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Fields																											*/
 
+	private volatile Predicate<BattleUnit> nexusAura = unit -> false;				//	Unit đã chọn Star Nexus, đang chờ dùng: vòng bảy sắc + bụi sao dưới chân
 	private final SpriteLocator locator;
 	private final Predicate<BattleUnit> asleep;							//	Unit đang ngủ thì chạy anim Sleep và hiện chữ z
 	private volatile List<Map.Entry<BattleUnit, Rectangle>> hits = List.of();		//	Vùng bấm (hình thật của sprite) của lần vẽ gần nhất, sprite vẽ sau nằm trên
@@ -116,6 +118,20 @@ public class BattleSprites {
 		return null;
 	}
 
+	//	Khung (hình thật của sprite, toạ độ màn hình) của unit ở lần vẽ gần nhất; null nếu chưa vẽ / không có sprite. Dùng để đặt hiệu ứng chiêu
+	public Rectangle boundsOf(BattleUnit unit) {
+		for (Map.Entry<BattleUnit, Rectangle> entry : hits) {
+			if (entry.getKey() == unit) {
+				return entry.getValue();
+			}
+		}
+		return null;
+	}
+
+	public void setNexusAura(Predicate<BattleUnit> nexusAura) {
+		this.nexusAura = (nexusAura == null) ? unit -> false : nexusAura;
+	}
+
 	public void paint(Graphics2D g, BattleField field, BattleView view) {
 		Layout layout = layoutOf(field, view);
 		List<Map.Entry<BattleUnit, Rectangle>> nextHits = new java.util.ArrayList<>();
@@ -145,7 +161,18 @@ public class BattleSprites {
 				int ringRadius = Math.max(AIM_MIN_RADIUS, (int) (sprite.restWidth() * scale * AIM_WIDTH));
 				AimRing.paint(g, x, y + sprite.restShadowBelow() * scale, ringRadius, view.isHighlighted(unit), System.nanoTime());
 			}
+			boolean nexusReady = nexusAura.test(unit);										//	Đã chọn Star Nexus: vòng năng lượng bảy sắc dưới chân, nằm dưới cả bóng
+			int auraRadius = Math.max(AIM_MIN_RADIUS, (int) (sprite.restWidth() * scale * AIM_WIDTH));
+			int auraHeight = sprite.restHeight() * scale;
+			if (nexusReady) {																//	Vòng aura bay lên từ chân + bụi sao, nửa phía sau thân
+				NexusAura.paintAura(g, x, y + sprite.restShadowBelow() * scale, auraRadius, auraHeight, System.nanoTime(), true);
+				NexusAura.paintDust(g, x, y + sprite.restShadowBelow() * scale, auraRadius, auraHeight, System.nanoTime(), true);
+			}
 			sprite.draw(g, x, y, scale);
+			if (nexusReady) {																//	Nửa phía trước sprite
+				NexusAura.paintAura(g, x, y + sprite.restShadowBelow() * scale, auraRadius, auraHeight, System.nanoTime(), false);
+				NexusAura.paintDust(g, x, y + sprite.restShadowBelow() * scale, auraRadius, auraHeight, System.nanoTime(), false);
+			}
 			int padding = 6;																//	Chừa thêm một chút quanh hình thật cho dễ bấm
 			nextHits.add(Map.entry(unit, new Rectangle(
 					x - sprite.restWidth() * scale / 2 - padding, y - sprite.restHeadAbove() * scale - padding,

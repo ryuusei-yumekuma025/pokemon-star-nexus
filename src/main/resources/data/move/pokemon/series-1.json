@@ -1181,7 +1181,7 @@
 		"type": "ELECTRIC",
 		"category": "SPECIAL",
 		"tier": 2,
-		"base_power": 90,
+		"base_power": 1000,
 		"accuracy": 100.0,
 		"action_speed": 0.0,
 		"sync_ether_cost": 10,

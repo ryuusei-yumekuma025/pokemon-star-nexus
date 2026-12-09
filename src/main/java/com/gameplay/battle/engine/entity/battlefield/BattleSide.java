@@ -1,6 +1,7 @@
 package com.gameplay.battle.engine.entity.battlefield;
 
 import com.gameplay.battle.engine.entity.unit.BattleUnit;
+import com.gameplay.battle.engine.entity.unit.starnexus.StardustTuning;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -87,5 +88,32 @@ public class BattleSide {
 
 	public boolean leaveBattleSide(BattleUnit battleUnit) {
 		return units.remove(battleUnit);
+	}
+
+	/*------------------------------------------------------------------------------------------------------------------
+	.	Stardust																										*/
+
+	//	Một unit nạp thì cả bên được nạp; unit đang khoá nạp (isChargeLocked) chỉ nhận khi chính nó là người nạp
+	public void addStardust(BattleUnit source, int amount) {
+		for (BattleUnit battleUnit : units) {
+			if (battleUnit == source || !battleUnit.getStardustTuning().isChargeLocked()) {
+				battleUnit.getStardustTuning().addStardust(amount);
+			}
+		}
+	}
+
+	//	Một unit dùng thì cả bên bị trừ; unit đang khoá dùng (isUseLocked) không bị đồng đội trừ, và nếu chính nó dùng thì chỉ trừ mình nó
+	public void consumeStardust(BattleUnit user, int phase) {
+		StardustTuning own = user.getStardustTuning();
+		own.consume(phase);
+		if (own.isUseLocked()) {
+			return;
+		}
+
+		for (BattleUnit battleUnit : units) {
+			if (battleUnit != user && !battleUnit.getStardustTuning().isUseLocked()) {
+				battleUnit.getStardustTuning().consume(phase);
+			}
+		}
 	}
 }

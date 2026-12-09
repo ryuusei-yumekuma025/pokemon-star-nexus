@@ -1,0 +1,23 @@
+{
+	"id" : "LEGENDARY_CHALLENEGE_KING_OF_REBORN_SACRED_FLAME_ENTEI",
+	"hp_threshold" : 1.0,
+	"battle_theme" : "generation_3/battle-latios-and-latias",
+	"round" : [
+		{
+			"enemy" : [
+				{
+					"profile" : "ETHAN_AND_TYPHLOSION",
+					"level" : 100
+				},
+				{
+					"profile" : "ENTEI_KING_OF_SACRED_FLAME",
+					"level" : 100
+				},
+				{
+					"profile" : "ETHAN_AND_TYPHLOSION",
+					"level" : 100
+				}
+			]
+		}
+	]
+}

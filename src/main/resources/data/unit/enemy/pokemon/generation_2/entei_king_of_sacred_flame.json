@@ -1,0 +1,81 @@
+{
+	"id" : 0,
+	"code" : "ENTEI_KING_OF_SACRED_FLAME",
+	"enemy_rank" : "MONARCH",
+	"partner_pokemon" : {
+		"pokemon" : "ENTEI",
+		"gender" : "GENDERLESS",
+		"is_shiny" : false
+	},
+	"star_jewel" : {
+		"star_type" : "FIRE"
+	},
+	"phases" : [
+		{
+			"phase" : 1,
+			"code" : "FIRST_PHASE",
+			"modes" : [
+				{
+					"id" : 0,
+					"code" : "BASE",
+					"pokemon_form" : "ENTEI",
+					"base_stat" : {
+						"stat" :			[23869, 60, 150, 50, 152, 397],
+						"evolution_bonus" : [15, 3, 5, 8, 5, 6],
+						"bottom_growth" :	[1.8, 1.2, 1.3, 1.9, 1.8, 2.0],
+						"top_growth" :		[3.36, 1.6, 1.8, 3.2, 1.8, 3.4]
+					},
+					"moveset" : [
+						"PM/ERUPTION",
+						"PM/EARTHQUAKE"
+					],
+					"star_nexus_move" : "ERUPTION_OF_ADVENTURER_SPIRIT"
+				}
+			]
+		},
+		{
+			"phase" : 2,
+			"code" : "SECOND_PHASE",
+			"modes" : [
+				{
+					"id" : 0,
+					"code" : "BASE",
+					"pokemon_form" : "ENTEI",
+					"base_stat" : {
+						"stat" :			[23869, 143, 150, 302, 152, 397],
+						"evolution_bonus" : [15, 3, 5, 8, 5, 6],
+						"bottom_growth" :	[1.8, 1.2, 1.3, 1.9, 1.8, 2.0],
+						"top_growth" :		[3.36, 1.6, 1.8, 3.2, 1.8, 3.4]
+					},
+					"moveset" : [
+						"PM/ERUPTION",
+						"PM/EARTHQUAKE"
+					],
+					"star_nexus_move" : "ERUPTION_OF_ADVENTURER_SPIRIT"
+				}
+			]
+		},
+		{
+			"phase" : 3,
+			"code" : "THIRD_PHASE",
+			"modes" : [
+				{
+					"id" : 0,
+					"code" : "BASE",
+					"pokemon_form" : "ENTEI",
+					"base_stat" : {
+						"stat" :			[23869, 143, 150, 302, 152, 397],
+						"evolution_bonus" : [15, 3, 5, 8, 5, 6],
+						"bottom_growth" :	[1.8, 1.2, 1.3, 1.9, 1.8, 2.0],
+						"top_growth" :		[3.36, 1.6, 1.8, 3.2, 1.8, 3.4]
+					},
+					"moveset" : [
+						"PM/ERUPTION",
+						"PM/EARTHQUAKE"
+					],
+					"star_nexus_move" : "ERUPTION_OF_ADVENTURER_SPIRIT"
+				}
+			]
+		}
+	]
+}

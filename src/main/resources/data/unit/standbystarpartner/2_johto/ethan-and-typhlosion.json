@@ -22,7 +22,7 @@
 				"action_speed" : 0.0,
 				"sync_ether_cost" : 20,
 				"stardust_tuning" : 3,
-				"target" : "SINGLE_TARGET",
+				"target" : "ALL_OPPONENTS",
 				"tags" : []
 			}
 		],

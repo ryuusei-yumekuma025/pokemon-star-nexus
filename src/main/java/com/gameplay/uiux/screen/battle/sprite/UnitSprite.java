@@ -103,6 +103,10 @@ public final class UnitSprite {
 	public synchronized void playSequence(List<String> anims, double dx, double dy) {
 		List<String> usable = anims.stream().filter(a -> set.anim(a) != null && set.sheet(a) != null).toList();
 		if (usable.isEmpty()) {
+			if (!anims.isEmpty() && set.anim(ATTACK) != null && set.sheet(ATTACK) != null) {
+				System.out.println("[Sprite] không có anim " + anims + ", dùng Attack thay");				//	Bộ sprite thiếu anim của chiêu thì vẫn ra đòn bằng Attack, không đứng im
+				play(ATTACK, dx, dy);
+			}
 			return;
 		}
 
@@ -325,12 +329,14 @@ public final class UnitSprite {
 
 		double done = (System.nanoTime() - startNanos) / 1_000_000_000.0 * TICKS_PER_SECOND * ACTION_SPEED;
 		double wait = 0;
-		for (String name : sequence()) {
+		List<String> names = sequence();
+		for (int i = 0; i < names.size(); i++) {
+			String name = names.get(i);
 			SpriteAnimData.Anim anim = set.anim(name);
 			if (anim == null) {
 				continue;
 			}
-			if (anim.hitFrame() >= 0) {
+			if (anim.hitFrame() >= 0 && (i == names.size() - 1 || !hasHitAfter(names, i))) {			//	Chuỗi Charge -> Shoot: đòn bắn ra ở khung Hit của anim cuối, không phải của Charge
 				return toMillis(wait + Math.max(0, anim.startTickOf(anim.hitFrame()) - done));
 			}
 			wait += Math.max(0, anim.totalTicks() + ACTION_HOLD_TICKS - done);
@@ -355,6 +361,16 @@ public final class UnitSprite {
 			done = 0;
 		}
 		return toMillis(wait);
+	}
+
+	private boolean hasHitAfter(List<String> names, int index) {
+		for (int i = index + 1; i < names.size(); i++) {
+			SpriteAnimData.Anim anim = set.anim(names.get(i));
+			if (anim != null && anim.hitFrame() >= 0) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private List<String> sequence() {
@@ -385,7 +401,7 @@ public final class UnitSprite {
 	//	0 -> 1 từ khung Rush tới khung Hit, giữ 1 tới khung Return, rồi 1 -> 0 tới hết anim; anim không có Hit thì không lao
 	private static double lungeAmount(SpriteAnimData.Anim anim, double ticks) {
 		int hit = anim.hitFrame();
-		if (hit < 0) {
+		if (hit < 0 || anim.rushFrame() < 0) {								//	Anim đứng tại chỗ (Charge, Shoot: có Hit nhưng không có Rush) thì không lao tới mục tiêu
 			return 0;
 		}
 

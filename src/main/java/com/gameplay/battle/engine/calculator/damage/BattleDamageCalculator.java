@@ -54,6 +54,11 @@ public class BattleDamageCalculator {
 	}
 
 	public DamageResult calculate(DamageContext context) {
+		return calculate(context, null);
+	}
+
+	//	basePower != null: dùng power này thay cho power của rank (Star Nexus move tính power theo phase); null = power của rank như cũ
+	public DamageResult calculate(DamageContext context, Integer basePower) {
 		if (context == null || context.attacker() == null || context.target() == null || context.move() == null ||
 				context.move().getMoveCategory() == MoveCategory.STATUS) {
 			return DamageResult.NONE;
@@ -63,7 +68,7 @@ public class BattleDamageCalculator {
 		BattleUnit defender = context.target();
 		CombatMove combatMove = context.move();
 
-		int power = modifiedPower(context, combatMove.getBasePower(context.masteryRank()));
+		int power = modifiedPower(context, (basePower == null) ? combatMove.getBasePower(context.masteryRank()) : basePower);
 		if (power <= 0) {
 			return DamageResult.NONE;
 		}
