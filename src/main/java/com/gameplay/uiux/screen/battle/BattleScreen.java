@@ -7,14 +7,20 @@ import com.gameplay.battle.engine.entity.unit.BattleUnit;
 import com.gameplay.battle.runner.BattleRunner;
 import com.gameplay.battle.runner.PlayerController;
 import com.gameplay.battle.runner.RandomAIController;
+import com.gameplay.data.masterdata.attribute.battle.StatusCondition;
 import com.gameplay.data.masterdata.template.move.Move;
 import com.gameplay.data.masterdata.template.move.combat.CombatMove;
 import com.gameplay.uiux.audio.MusicPlayer;
 import com.gameplay.uiux.core.Screen;
 import com.gameplay.uiux.core.ScreenManager;
+import com.gameplay.uiux.screen.battle.energy.ether.EtherCost;
+import com.gameplay.uiux.screen.battle.energy.ether.EtherSpend;
 import com.gameplay.uiux.screen.battle.event.BattleEffects;
 import com.gameplay.uiux.screen.battle.log.BattleLog;
 import com.gameplay.uiux.screen.battle.log.LogPanel;
+import com.gameplay.uiux.screen.battle.menu.BattleMenu;
+import com.gameplay.uiux.screen.battle.menu.VolumeControl;
+import com.gameplay.uiux.screen.battle.move.MoveNameResolver;
 import com.gameplay.uiux.screen.battle.queue.ActionQueueBar;
 import com.gameplay.uiux.screen.battle.queue.ActionQueueView;
 import com.gameplay.uiux.screen.battle.result.ResultPanel;
@@ -43,10 +49,13 @@ public class BattleScreen implements Screen {
 	private final Function<BattleUnit, String> unitName;
 	private final Runnable onFinish;
 
+	private final EtherSpend etherSpend = new EtherSpend();			//	Ether sắp tiêu hao của chiêu đang chọn (thanh Ether nhấp nháy)
 	private final BattleView view;
 	private final TurnMenu turnMenu;
+	private final BattleMenu menu;										//	Menu nhỏ góc trên trái: chỉnh âm lượng, tiếp tục, bỏ chạy
 	private final BattleEffects effects = new BattleEffects();
-	private final BattleSprites sprites = new BattleSprites();
+	private final BattleSprites sprites = BattleSprites
+			.withSleepCheck(unit -> unit.getPartnerPokemon().getStatusCondition() == StatusCondition.SLEEP);
 	private final MoveAnimationResolver moveAnimations = new DefaultMoveAnimationResolver();	//	Chiêu nào chạy anim nào; đổi nguồn dữ liệu thì thay đối tượng này
 	private final Map<BattleUnit, Integer> lastPhase = new HashMap<>();	//	Phase đã thấy của từng unit (phát hiện boss đổi phase)
 	private javax.swing.Timer animation;								//	Vẽ liên tục khi có hiệu ứng / thanh HP đang chạy
@@ -75,6 +84,25 @@ public class BattleScreen implements Screen {
 	public BattleScreen(ScreenManager screens, MusicPlayer music, BattleField battleField,
 						Function<BattleUnit, String> unitName, Function<Move, String> moveName,
 						Runnable onFinish, String battleTheme) {
+		this(screens, music, battleField, unitName, MoveNameResolver.ofMove(moveName), onFinish, battleTheme);
+	}
+
+	//	Tên chiêu theo rank (i18n): (move, rank) -> tên
+	public BattleScreen(ScreenManager screens, MusicPlayer music, BattleField battleField,
+						Function<BattleUnit, String> unitName, MoveNameResolver moveName, Runnable onFinish) {
+		this(screens, music, battleField, unitName, moveName, onFinish, null);
+	}
+
+	public BattleScreen(ScreenManager screens, MusicPlayer music, BattleField battleField,
+						Function<BattleUnit, String> unitName, MoveNameResolver moveName,
+						Runnable onFinish, String battleTheme) {
+		this(screens, music, battleField, unitName, moveName, onFinish, battleTheme, List.of());
+	}
+
+	//	volumes: các thanh âm lượng hiện trong menu (vd. nhạc, hiệu ứng); rỗng thì menu chỉ có Tiếp tục / Bỏ chạy
+	public BattleScreen(ScreenManager screens, MusicPlayer music, BattleField battleField,
+						Function<BattleUnit, String> unitName, MoveNameResolver moveName,
+						Runnable onFinish, String battleTheme, List<VolumeControl> volumes) {
 		this.screens = screens;
 		this.music = music;
 		this.battleTheme = battleField.getBattleTheme();
@@ -82,8 +110,9 @@ public class BattleScreen implements Screen {
 		this.unitName = unitName;
 		this.onFinish = onFinish;
 
-		this.view = new BattleView(battleField, unitName, battleTheme);
-		this.turnMenu = new TurnMenu(unitName, moveName, this::onMovePicked, this::endTurn, this::flee);
+		this.view = new BattleView(battleField, unitName, battleTheme, etherSpend);
+		this.turnMenu = new TurnMenu(unitName, moveName, this::onMovePicked, this::endTurn, null);		//	Bỏ chạy nằm trong menu góc trên trái
+		this.menu = new BattleMenu(this::flee, volumes, screens::requestRepaint);
 
 		checkPhaseChanges();												//	Ghi phase ban đầu để lần sau mới biết đổi
 
@@ -191,18 +220,30 @@ public class BattleScreen implements Screen {
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Rendering																										*/
 
+	//	Chiêu đang chọn mục tiêu, nếu không thì chiêu đang tô viền trong menu: xem trước Ether sẽ tiêu hao của người đang đến lượt
+	private void updateEtherPreview() {
+		BattleTurn turn = awaiting;
+		if (turn == null || battleField.isOver()) {
+			etherSpend.clear();
+			return;
+		}
+		Move previewed = (pendingMove != null) ? pendingMove : turnMenu.focusedMove();
+		etherSpend.set(turn.getBattleUnit(), EtherCost.of(turn, previewed));
+	}
+
 	@Override
 	public void paint(Graphics2D g, int width, int height) {
+		updateEtherPreview();
+		view.setActiveUnit(awaiting != null && !battleField.isOver() ? awaiting.getBattleUnit() : null);		//	Vòng loading báo lượt dưới chân unit đang đến lượt
 		view.paint(g, width, height);
 		sprites.paint(g, battleField, view);
 		effects.paint(g, view, width, height);
-		logPanel.paint(g, width - LogPanel.WIDTH - 20, 90);
-		queueBar.paint(g, 16, 90, height - TurnMenu.HEIGHT - 110);
+		logPanel.paint(g, 16, height - 190 + 8);											//	Log nằm ngay dưới hàng thanh HP đồng minh (đáy hàng đó = height - 190, xem BattleView.paintRow), sát mép trái
+		queueBar.paint(g, width - ActionQueueBar.WIDTH - 12, 90, height - TurnMenu.HEIGHT - 110);	//	Thanh hành động sát mép phải
 
 		BattleTurn turn = awaiting;
 		if (pendingMove != null && turn != null && !battleField.isOver()) {
 			previewQueue(turn, pendingMove);
-			text(g, "Chọn mục tiêu (bấm ra ngoài để huỷ)", width / 2, height - TurnMenu.HEIGHT + 40, 20f, Color.YELLOW);
 		} else if (battleField.isOver()) {
 			resultPanel.paint(g, battleField, width, height);
 		} else if (turn != null) {
@@ -213,9 +254,13 @@ public class BattleScreen implements Screen {
 			text(g, "Đối thủ đang hành động...", width / 2, height - TurnMenu.HEIGHT + 40, 20f, new Color(255, 255, 255, 170));
 		}
 
+		if (!battleField.isOver()) {
+			menu.paint(g, width, height);										//	Vẽ cuối cùng để nằm trên mọi thứ
+		}
+
 		g.setFont(g.getFont().deriveFont(Font.PLAIN, 14f));
 		g.setColor(new Color(255, 255, 255, 170));
-		g.drawString("Esc: thoát", 20, height - 12);
+		g.drawString("Esc: menu", 20, height - 12);
 	}
 
 	private static void text(Graphics2D g, String s, int centerX, int baseline, float size, Color color) {
@@ -284,9 +329,16 @@ public class BattleScreen implements Screen {
 
 		pendingMove = move;
 		targetCandidates = candidates;
-		targetIndex = 0;
-		view.setHighlighted(candidates);
-		screens.requestRepaint();
+		view.setTargetCandidates(candidates);						//	Vòng aim dưới chân các mục tiêu nhắm được
+		focusTarget(defaultTarget(candidates));
+	}
+
+	//	Mục tiêu mặc định: ưu tiên bên đối thủ (theo thứ tự slot), không có thì lấy người đầu tiên
+	private BattleUnit defaultTarget(List<BattleUnit> candidates) {
+		return battleField.getOpponents().stream()
+				.filter(candidates::contains)
+				.findFirst()
+				.orElse(candidates.get(0));
 	}
 
 	private void submit(Move move, List<BattleUnit> targets) {
@@ -302,6 +354,7 @@ public class BattleScreen implements Screen {
 	private void cancelTargeting() {
 		pendingMove = null;
 		targetCandidates = List.of();
+		view.setTargetCandidates(List.of());
 		view.setHighlighted(List.of());
 	}
 
@@ -359,10 +412,21 @@ public class BattleScreen implements Screen {
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Input																											*/
 
+	//	Unit dưới con trỏ: bấm vào khung (panel / thanh boss) hoặc vào chính sprite trên sân đều tính
+	private BattleUnit unitAt(int x, int y) {
+		BattleUnit unit = sprites.unitAt(x, y);
+		return unit != null ? unit : view.unitAt(x, y);
+	}
+
 	@Override
 	public void onClick(int x, int y) {
 		if (battleField.isOver()) {
 			onFinish.run();
+			return;
+		}
+
+		if (menu.onClick(x, y)) {										//	Nút Menu / bảng menu xử lý trước
+			screens.requestRepaint();
 			return;
 		}
 
@@ -372,7 +436,7 @@ public class BattleScreen implements Screen {
 		}
 
 		if (pendingMove != null) {									//	Đang chọn mục tiêu: bấm trúng unit nhắm được thì ra đòn, ngoài thì huỷ
-			BattleUnit picked = view.unitAt(x, y);
+			BattleUnit picked = unitAt(x, y);
 			if (picked != null && targetCandidates.contains(picked)) {
 				submit(pendingMove, List.of(picked));
 			} else {
@@ -393,7 +457,7 @@ public class BattleScreen implements Screen {
 		}
 
 		if (pendingMove != null) {
-			BattleUnit hovered = view.unitAt(x, y);
+			BattleUnit hovered = unitAt(x, y);
 			if (hovered != null && targetCandidates.contains(hovered) && targetCandidates.get(targetIndex) != hovered) {
 				focusTarget(hovered);
 			}
@@ -416,6 +480,12 @@ public class BattleScreen implements Screen {
 			return;
 		}
 
+		if (menu.isOpen()) {											//	Menu đang mở: Esc đóng, ↑/↓ chọn thanh, ←/→ chỉnh
+			menu.onKey(event);
+			screens.requestRepaint();
+			return;
+		}
+
 		if (pendingMove != null) {										//	Đang chọn mục tiêu: ←/→ đổi trong hàng, ↑ hàng đối thủ, ↓ hàng bên mình, Enter ra đòn, Esc huỷ
 			if (key == KeyEvent.VK_ESCAPE) {
 				cancelTargeting();
@@ -432,7 +502,7 @@ public class BattleScreen implements Screen {
 
 		if (awaiting == null) {											//	Chưa đến lượt bên mình
 			if (key == KeyEvent.VK_ESCAPE) {
-				onFinish.run();
+				menu.open();
 			}
 			return;
 		}
@@ -446,7 +516,7 @@ public class BattleScreen implements Screen {
 			case KeyEvent.VK_Q -> turnMenu.changeRankOfFocused(-1);
 			case KeyEvent.VK_W -> turnMenu.changeRankOfFocused(1);
 			case KeyEvent.VK_E -> endTurn();
-			case KeyEvent.VK_ESCAPE -> onFinish.run();
+			case KeyEvent.VK_ESCAPE -> menu.open();
 			default -> {
 			}
 		}

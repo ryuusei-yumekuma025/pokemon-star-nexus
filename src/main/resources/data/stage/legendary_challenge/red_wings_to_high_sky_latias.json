@@ -6,6 +6,10 @@
 		{
 			"enemy" : [
 				{
+					"profile" : "ETHAN_AND_TYPHLOSION",
+					"level" : 100
+				},
+				{
 					"profile" : "LATIAS_LEGENDARY_CHALLENGE_RED_WINGS_OF_EON",
 					"level" : 100
 				}

@@ -48,7 +48,7 @@ public class ResonanceMove extends CombatMove {
 		private final PokemonMove movePrototype;
 
 		public Builder(String starPartnerId, int moveId, String moveCode, PokemonMove movePrototype) {
-			super("RM_" + starPartnerId + movePrototype.getMoveId().substring(3) + String.format("%03d", moveId), moveCode, movePrototype);
+			super("RM_" + starPartnerId.substring(starPartnerId.indexOf('_') + 1) + movePrototype.getMoveId().substring(3) + String.format("%03d", moveId), moveCode, movePrototype);
 			this.starPartnerId = StringUtils.upperSnakeCase(starPartnerId);
 			this.movePrototype = movePrototype;
 		}

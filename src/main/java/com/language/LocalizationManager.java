@@ -17,7 +17,11 @@ public class LocalizationManager {
 
 			"move.properties.move",
 			"move.movepool.pokemon.pokemon_move",
+			"move.movepool.pokemon.rank.pokemon_move_rank_2",
+			"move.movepool.pokemon.rank.pokemon_move_rank_3",
+			"move.movepool.resonance.resonance_move",
 			"move.movepool.trainer.trainer_move",
+			"move.movepool.item.item_move",
 
 			"trainer.trainer",
 

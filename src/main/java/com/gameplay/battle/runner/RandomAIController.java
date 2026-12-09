@@ -1,7 +1,7 @@
 package com.gameplay.battle.runner;
 
 import com.gameplay.battle.engine.entity.turn.BattleTurn;
-import com.gameplay.battle.engine.entity.turn.action.TargetResolver;
+import com.gameplay.battle.engine.entity.turn.action.target.TargetResolver;
 import com.gameplay.battle.engine.entity.unit.BattleUnit;
 import com.gameplay.data.masterdata.attribute.move.MoveTarget;
 import com.gameplay.data.masterdata.template.move.Move;

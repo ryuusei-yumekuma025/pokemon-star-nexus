@@ -1,7 +1,9 @@
 package com.gameplay.uiux.screen.battle;
 
 import com.gameplay.battle.engine.entity.battlefield.BattleField;
+import com.gameplay.battle.engine.entity.turn.action.target.LineLayout;
 import com.gameplay.battle.engine.entity.unit.BattleUnit;
+import com.gameplay.uiux.screen.battle.energy.ether.EtherSpend;
 import com.gameplay.uiux.screen.battle.field.BattleBackground;
 import com.gameplay.uiux.screen.battle.hp.BossBar;
 import com.gameplay.uiux.screen.battle.hp.HpDisplay;
@@ -20,6 +22,8 @@ import java.util.function.Function;
 //	Vẽ sân đấu: nền, thanh HP boss ở trên cùng, hàng đối thủ, hàng bên mình. Nhớ vùng bấm của từng unit để chọn mục tiêu
 public class BattleView {
 
+	private static final int ROW_GAP = 16;							//	Khoảng cách giữa hai ô trong hàng
+
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Hit regions																										*/
 
@@ -32,13 +36,19 @@ public class BattleView {
 	private final BattleField field;
 	private final UnitPanel unitPanel;
 	private final BossBar bossBar;
-	private final BattleBackground background;                    //	Loại sân đấu
+	private final BattleBackground background;					//	Loại sân đấu
 
 	private final HpDisplay hpDisplay = HpDisplay.smooth();
-	private final Map<BattleUnit, Rectangle> lastBounds = new IdentityHashMap<>();    //	Vị trí gần nhất của từng unit (hiệu ứng vẫn vẽ được khi unit vừa biến mất)
+	private final Map<BattleUnit, Rectangle> lastBounds = new IdentityHashMap<>();	//	Vị trí gần nhất của từng unit (hiệu ứng vẫn vẽ được khi unit vừa biến mất)
 
-	private volatile List<Hit> hits = List.of();                    //	Vùng bấm của lần vẽ gần nhất
-	private volatile Set<BattleUnit> highlighted = Set.of();        //	Unit đang được tô viền (mục tiêu chọn được)
+	private static final boolean ENGINE_COLUMNS = true; 								//	false = hàng đều bình thường; true = cột engine (boss ở giữa)
+	private final List<BattleUnit> opponentFormation = new ArrayList<>();	//	Thứ tự ô của mỗi phe, chỉ thêm không bớt: unit gục / rời sân vẫn giữ ô, hàng không khép lại
+	private final List<BattleUnit> allyFormation = new ArrayList<>();
+
+	private volatile List<Hit> hits = List.of();					//	Vùng bấm của lần vẽ gần nhất
+	private volatile Set<BattleUnit> highlighted = Set.of();		//	Unit đang được tô viền (mục tiêu đang nhắm)
+	private volatile BattleUnit activeUnit;										//	Unit đang đến lượt (vòng loading dưới chân); null = không có
+	private volatile Set<BattleUnit> targetCandidates = Set.of();	//	Mọi unit nhắm được khi đang chọn mục tiêu (vòng aim dưới chân)
 
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Constructor																										*/
@@ -48,10 +58,19 @@ public class BattleView {
 		this(field, nameOf, BattleBackground.of(battleTheme));
 	}
 
+	public BattleView(BattleField field, Function<BattleUnit, String> nameOf, String battleTheme, EtherSpend etherSpend) {
+		this(field, nameOf, BattleBackground.of(battleTheme), etherSpend);
+	}
+
 	//	Truyền thẳng loại nền (vd. nền tự vẽ riêng cho trận boss)
 	public BattleView(BattleField field, Function<BattleUnit, String> nameOf, BattleBackground background) {
+		this(field, nameOf, background, null);
+	}
+
+	//	etherSpend: Ether sắp tiêu hao của chiêu đang chọn, để thanh Ether nhấp nháy (null = không xem trước)
+	public BattleView(BattleField field, Function<BattleUnit, String> nameOf, BattleBackground background, EtherSpend etherSpend) {
 		this.field = field;
-		this.unitPanel = new UnitPanel(nameOf, hpDisplay);
+		this.unitPanel = new UnitPanel(nameOf, hpDisplay, etherSpend);
 		this.bossBar = new BossBar(nameOf, hpDisplay);
 		this.background = (background == null) ? new BattleBackground.Gradient() : background;
 	}
@@ -67,6 +86,29 @@ public class BattleView {
 	//	Tô viền các unit chọn được làm mục tiêu (rỗng = bỏ tô)
 	public void setHighlighted(Collection<BattleUnit> units) {
 		this.highlighted = (units == null) ? Set.of() : Set.copyOf(units);
+	}
+
+	//	Các unit nhắm được khi đang chọn mục tiêu: sprite vẽ vòng aim dưới chân (rỗng = không chọn mục tiêu)
+	public void setTargetCandidates(Collection<BattleUnit> units) {
+		this.targetCandidates = (units == null) ? Set.of() : Set.copyOf(units);
+	}
+
+	//	Unit đang đến lượt hành động: sprite vẽ vòng loading dưới chân (null = bỏ)
+	public void setActiveUnit(BattleUnit unit) {
+		this.activeUnit = unit;
+	}
+
+	public boolean isActiveUnit(BattleUnit unit) {
+		return unit != null && unit == activeUnit;
+	}
+
+	public boolean isTargetCandidate(BattleUnit unit) {
+		return targetCandidates.contains(unit);
+	}
+
+	//	Unit này đang là mục tiêu được nhắm (tô viền)
+	public boolean isHighlighted(BattleUnit unit) {
+		return highlighted.contains(unit);
 	}
 
 	//	Unit nằm tại (x, y) của lần vẽ gần nhất (panel hoặc thanh boss); null nếu bấm ra ngoài
@@ -86,7 +128,7 @@ public class BattleView {
 
 	//	Còn thanh HP đang chạy dở không (để màn hình biết cần vẽ tiếp)
 	public boolean isAnimating() {
-		return hpDisplay.isAnimating();
+		return hpDisplay.isAnimating() || activeUnit != null;				//	Vòng báo lượt xoay liên tục nên cần vẽ tiếp
 	}
 
 	/*------------------------------------------------------------------------------------------------------------------
@@ -101,18 +143,10 @@ public class BattleView {
 
 		//	Boss (từ MONARCH): thanh HP riêng lớn ở trên cùng, hàng đối thủ lùi xuống dưới các thanh đó
 		int bossBottom = paintBossBars(g, width, next);
-		paintRow(g, field.getOpponents(), width, bossBottom + 24, next);            //	Đối thủ: hàng trên
-		paintRow(g, field.getAllies(), width, height - UnitPanel.HEIGHT - 150, next);    //	Bên mình: hàng dưới, chừa chỗ cho menu chiêu
+		paintRow(g, formationOf(opponentFormation, field.getOpponents()), field.getOpponents(), width, bossBottom + 4, next);			//	Đối thủ: hàng trên
+		paintRow(g, formationOf(allyFormation, field.getAllies()), field.getAllies(), width, height - UnitPanel.HEIGHT - 190, next);	//	Bên mình: hàng dưới, chừa chỗ cho menu chiêu
 
-		g.setStroke(new BasicStroke(3f));
-		g.setColor(Color.YELLOW);
-		for (Hit hit : next) {
-			if (highlighted.contains(hit.unit())) {
-				Rectangle r = hit.bounds();
-				g.drawRoundRect(r.x - 3, r.y - 3, r.width + 6, r.height + 6, 18, 18);
-			}
-		}
-		g.setStroke(new BasicStroke(1f));
+		//	Không còn khung vàng quanh mục tiêu: mục tiêu đang nhắm được thể hiện bằng vòng aim dưới chân (BattleSprites / AimRing)
 
 		for (Hit hit : next) {
 			lastBounds.put(hit.unit(), hit.bounds());
@@ -134,17 +168,43 @@ public class BattleView {
 		return y;
 	}
 
-	//	Xếp các unit thành một hàng, căn giữa theo chiều ngang, theo thứ tự slot. Boss đã có BossBar nên không có panel trong hàng
-	private void paintRow(Graphics2D g, List<BattleUnit> allUnits, int width, int y, List<Hit> out) {
-		List<BattleUnit> units = allUnits.stream().filter(u -> !UnitBadge.hasOwnHpBar(u)).toList();
-		int gap = 16;
-		int total = units.size() * UnitPanel.WIDTH + Math.max(0, units.size() - 1) * gap;
-		int x = (width - total) / 2;
+	//	Thêm unit mới vào đội hình (giữ thứ tự cũ, không bao giờ bớt); trả về đội hình đầy đủ gồm cả ô của unit đã rời sân
+	private static List<BattleUnit> formationOf(List<BattleUnit> formation, List<BattleUnit> onField) {
+		for (BattleUnit unit : onField) {
+			if (!formation.contains(unit)) {
+				formation.add(unit);
+			}
+		}
+		return List.copyOf(formation);
+	}
 
-		for (BattleUnit unit : units) {
-			unitPanel.paint(g, unit, x, y);
+	//	Xếp đội hình thành một hàng ngang theo ĐÚNG cột của engine (LineLayout, cũng là cột TargetResolver dùng để tính tầm):
+	//	cột nhân đôi, hai phe dùng chung trục nên unit nào lệch quá một ô thì cũng nằm xa hơn một ô trên màn hình và đúng là không
+	//	với tới. Boss (MONARCH+) luôn ở cột 0. Mỗi unit giữ ô của mình kể cả khi đã gục (hàng không khép lại); unit đã rời sân thì
+	//	chỉ chừa ô trống. Boss đã có BossBar nên không vẽ panel nhưng vẫn giữ ô (sprite đứng đúng ô đó và bấm vào ô là chọn được boss)
+	private static int[] evenColumns(int count) {								//	Hàng bình thường: đều nhau, canh giữa màn hình (vẫn giữ ô của unit đã gục)
+		int[] columns = new int[count];
+		for (int i = 0; i < count; i++) {
+			columns[i] = 2 * i - (count - 1);
+		}
+		return columns;
+	}
+
+	private void paintRow(Graphics2D g, List<BattleUnit> formation, List<BattleUnit> onField, int width, int y, List<Hit> out) {
+		int step = UnitPanel.WIDTH + ROW_GAP;											//	Một ô = một đơn vị cột nhân đôi (2)
+		int[] columns = ENGINE_COLUMNS ? LineLayout.columns(formation) : evenColumns(formation.size());	//	Đường lui: bật ENGINE_COLUMNS để quay lại xếp theo cột engine
+
+		for (int i = 0; i < formation.size(); i++) {
+			BattleUnit unit = formation.get(i);
+			if (!onField.contains(unit)) {
+				continue;
+			}
+
+			int x = width / 2 + columns[i] * step / 2 - UnitPanel.WIDTH / 2;
+			if (!UnitBadge.hasOwnHpBar(unit)) {
+				unitPanel.paint(g, unit, x, y);
+			}
 			out.add(new Hit(new Rectangle(x, y, UnitPanel.WIDTH, UnitPanel.HEIGHT), unit));
-			x += UnitPanel.WIDTH + gap;
 		}
 	}
 }

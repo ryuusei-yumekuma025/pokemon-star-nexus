@@ -5,7 +5,6 @@ import com.gameplay.battle.engine.entity.unit.BattleUnit;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
-//	Tỉ lệ HP đang HIỆN của từng unit: chạy dần về tỉ lệ thật (thanh HP trượt mượt thay vì nhảy). Chỉ dùng trên luồng giao diện
 public class HpDisplay {
 
 	/*------------------------------------------------------------------------------------------------------------------

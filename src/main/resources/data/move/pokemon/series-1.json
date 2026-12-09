@@ -117,7 +117,7 @@
 		"type": "ELECTRIC",
 		"category": "PHYSICAL",
 		"tier": 2,
-		"base_power": 75,
+		"base_power": 100000,
 		"accuracy": 100.0,
 		"action_speed": 0.0,
 		"sync_ether_cost": 8,

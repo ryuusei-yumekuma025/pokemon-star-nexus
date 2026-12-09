@@ -4,7 +4,7 @@ import com.gameplay.battle.engine.calculator.accuracy.BattleAccuracyCalculator;
 import com.gameplay.battle.engine.calculator.damage.BattleDamageCalculator;
 import com.gameplay.battle.engine.entity.turn.action.BasicMoveExecutor;
 import com.gameplay.battle.engine.entity.turn.action.MoveExecutor;
-import com.gameplay.battle.engine.entity.turn.action.TargetResolver;
+import com.gameplay.battle.engine.entity.turn.action.target.TargetResolver;
 import com.gameplay.battle.engine.entity.turn.queue.BattleActionQueue;
 import com.gameplay.battle.engine.entity.turn.BattleTurn;
 import com.gameplay.battle.engine.entity.unit.BattleUnit;

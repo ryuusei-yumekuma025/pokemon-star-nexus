@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
-//	Bộ sprite của một pokemon / form: AnimData.xml + các sheet <Anim>-Anim.png và <Anim>-Offsets.png, nạp lười từng anim
+//	Bộ sprite của một pokemon / form: AnimData.xml + các sheet <Anim>-Anim.png, <Anim>-Offsets.png và <Anim>-Shadow.png, nạp lười từng anim
 public final class SpriteSet {
 
 	/*------------------------------------------------------------------------------------------------------------------
@@ -41,6 +41,11 @@ public final class SpriteSet {
 		return data.get(name);
 	}
 
+	//	Cỡ bóng của bộ sprite (0 nhỏ, 1 vừa, 2 lớn)
+	public int shadowSize() {
+		return data.shadowSize();
+	}
+
 	//	null nếu bộ sprite không có anim hoặc thiếu ảnh
 	public synchronized SpriteSheet sheet(String name) {
 		if (sheets.containsKey(name)) {
@@ -52,7 +57,7 @@ public final class SpriteSet {
 		if (anim != null && anim.frameCount() > 0) {
 			BufferedImage image = read(anim.sheet() + "-Anim.png");
 			if (image != null) {
-				sheet = new SpriteSheet(anim, image, read(anim.sheet() + "-Offsets.png"));
+				sheet = new SpriteSheet(anim, image, read(anim.sheet() + "-Offsets.png"), read(anim.sheet() + "-Shadow.png"));
 			}
 		}
 		sheets.put(name, sheet);

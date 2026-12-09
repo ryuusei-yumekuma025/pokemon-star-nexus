@@ -42,9 +42,11 @@ public final class SpriteAnimData {
 	.	Fields																											*/
 
 	private final Map<String, Anim> anims;
+	private final int shadowSize;											//	0 nhỏ, 1 vừa, 2 lớn (thẻ ShadowSize của AnimData.xml)
 
-	private SpriteAnimData(Map<String, Anim> anims) {
+	private SpriteAnimData(Map<String, Anim> anims, int shadowSize) {
 		this.anims = anims;
+		this.shadowSize = shadowSize;
 	}
 
 	/*------------------------------------------------------------------------------------------------------------------
@@ -79,7 +81,7 @@ public final class SpriteAnimData {
 			result.put(name, new Anim(name, sheet, number(source, "FrameWidth", 0), number(source, "FrameHeight", 0),
 					List.copyOf(durations), number(source, "RushFrame", -1), number(source, "HitFrame", -1), number(source, "ReturnFrame", -1)));
 		}
-		return new SpriteAnimData(result);
+		return new SpriteAnimData(result, Math.max(0, Math.min(2, number(root, "ShadowSize", 1))));
 	}
 
 	private static String text(Element parent, String tag) {
@@ -94,6 +96,10 @@ public final class SpriteAnimData {
 
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Lookup																											*/
+
+	public int shadowSize() {
+		return shadowSize;
+	}
 
 	//	null nếu bộ sprite không có anim này
 	public Anim get(String name) {

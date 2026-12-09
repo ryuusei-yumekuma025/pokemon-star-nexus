@@ -1,12 +1,9 @@
-package com.gameplay.battle.engine.entity.turn.action;
+package com.gameplay.battle.engine.entity.turn.action.target;
 
 import com.gameplay.battle.engine.entity.battlefield.BattleField;
 import com.gameplay.battle.engine.entity.battlefield.BattleSide;
 import com.gameplay.battle.engine.entity.unit.BattleUnit;
 import com.gameplay.data.masterdata.attribute.move.MoveTarget;
-import com.gameplay.data.masterdata.template.move.Move;
-import com.gameplay.data.masterdata.template.move.combat.CombatMove;
-import com.gameplay.data.masterdata.template.move.tactic.TacticMove;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -89,10 +86,7 @@ public class TargetResolver {
 			return null;
 		}
 
-		List<BattleUnit> line = side.getActiveUnits();
-		int index = line.indexOf(unit);
-
-		return index < 0 ? null : index * 2 - (line.size() - 1);
+		return LineLayout.columnOf(unit, side.getActiveUnits());		//	Boss (MONARCH+) luôn ở cột 0
 	}
 
 	/*------------------------------------------------------------------------------------------------------------------
@@ -179,18 +173,18 @@ public class TargetResolver {
 		}
 
 		List<BattleUnit> line = side.getActiveUnits();
-		int index = line.indexOf(unit);
-		if (index < 0) {
+		Integer center = LineLayout.columnOf(unit, line);
+		if (center == null) {
 			return List.of();
 		}
 
+		//	Kề = lệch đúng một ô theo cột (boss ở giữa có ô trống bên cạnh thì chỉ có một bên kề)
 		List<BattleUnit> result = new ArrayList<>(2);
-
-		if (index > 0) {
-			result.add(line.get(index - 1));
-		}
-		if (index < line.size() - 1) {
-			result.add(line.get(index + 1));
+		int[] columns = LineLayout.columns(line);
+		for (int i = 0; i < line.size(); i++) {
+			if (line.get(i) != unit && Math.abs(columns[i] - center) <= 2) {
+				result.add(line.get(i));
+			}
 		}
 
 		return List.copyOf(result);
