@@ -29,8 +29,8 @@
 		"star_nexus_moves" : [
 			{
 				"id" : 0,
-				"code" : "ERUPTION_OF_ADVENTURER_SPIRIT",
-				"prototype" : "ERUPTION",
+				"code" : "HAPPY_SOLAR_BEAM_DAYS",
+				"prototype" : "SOLAR_BEAM",
 				"base_power" : 210,
 				"target" : "SINGLE_TARGET",
 				"tags" : []
@@ -54,7 +54,7 @@
 				"IM/X_SP_ATK",
 				"TM/SUNSHINE_MOOD"
 			],
-			"star_nexus_move" : "ERUPTION_OF_ADVENTURER_SPIRIT"
+			"star_nexus_move" : "HAPPY_SOLAR_BEAM_DAYS"
 		}
 	]
 }

@@ -1,5 +1,6 @@
 package com.gameplay.uiux.screen.battle.move;
 
+import com.gameplay.uiux.widget.hex.HexIcon;
 import java.awt.Color;
 import java.util.Locale;
 import java.util.Map;

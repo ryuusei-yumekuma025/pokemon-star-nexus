@@ -1410,7 +1410,7 @@
 		"action_speed": 0.0,
 		"sync_ether_cost": 14,
 		"stardust_tuning": 3,
-		"target": "SINGLE_TARGET",
+		"target": "ALLIED_SIDE",
 		"tags": []
 	},
 	{
@@ -1426,6 +1426,20 @@
 		"stardust_tuning": 3,
 		"target": "SINGLE_TARGET",
 		"tags": []
+	},
+	{
+		"id": 127,
+		"code": "WATERFALL",
+		"type": "WATER",
+		"category": "PHYSICAL",
+		"tier": 2,
+		"base_power": 80,
+		"accuracy": 100.0,
+		"action_speed": 0.0,
+		"sync_ether_cost": 12,
+		"stardust_tuning": 3,
+		"target": "SINGLE_TARGET",
+		"tags": ["CONTACT"]
 	},
 	{
 		"id": 136,

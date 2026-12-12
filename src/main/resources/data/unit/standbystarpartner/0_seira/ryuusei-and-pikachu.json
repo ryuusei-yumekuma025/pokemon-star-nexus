@@ -13,7 +13,16 @@
 	},
 	"special_moves" : {
 		"resonance_moves" : [],
-		"star_nexus_moves" : []
+		"star_nexus_moves" : [
+			{
+				"id" : 0,
+				"code" : "THUNDER_OF_TWINKLE_NEW_STARS",
+				"prototype" : "THUNDER",
+				"base_power" : 210,
+				"target" : "SINGLE_TARGET",
+				"tags" : []
+			}
+		]
 	},
 	"modes" : [
 		{
@@ -31,7 +40,8 @@
 				"PM/THUNDERBOLT",
 				"IM/X_SP_ATK",
 				"TM/BLAZING_EXCITEMENT"
-			]
+			],
+			"star_nexus_move" : "THUNDER_OF_TWINKLE_NEW_STARS"
 		}
 	]
 }

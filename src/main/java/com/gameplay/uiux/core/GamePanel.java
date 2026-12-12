@@ -48,7 +48,7 @@ public final class GamePanel extends JPanel {
 		});
 		addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
 			@Override
-			public void mouseMoved(java.awt.event.MouseEvent e) {
+			public void mouseMoved(MouseEvent e) {
 				screens.onMouseMove(e.getX(), e.getY());			//	Không cần repaint: timer 33ms bên dưới đã vẽ lại liên tục
 			}
 		});

@@ -19,15 +19,28 @@ public class PlayProfile {
 	private final OwnedStarPartnerCollection ownedStarPartnerCollection;
 	private final TeamPresetStorage teamPresetStorage;
 
-	public PlayProfile(UUID trainerId, String profileName, Instant createTime) {
+	//	Dựng khung: dùng chung cho profile mới và profile khôi phục từ save
+	private PlayProfile(UUID trainerId, String profileName, Instant createTime,
+						OwnedStarPartnerCollection collection, TeamPresetStorage teamPresetStorage) {
 		this.trainerId = trainerId;
 		this.profileName = profileName;
 		this.createTime = createTime;
-		StandbyStarPartner standbyStarPartner = StandbyStarPartnerRegistry.getStarPartnerByCode("Ryuusei and Pikachu");
-		this.ownedStarPartnerCollection = new OwnedStarPartnerCollection();
-		this.ownedStarPartnerCollection.uniteStandbyStarPartner(standbyStarPartner);
-		this.teamPresetStorage = new TeamPresetStorage();
-		this.teamPresetStorage.getActiveTeamPreset().joinTeam(this.ownedStarPartnerCollection.getStarPartner(standbyStarPartner));
+		this.ownedStarPartnerCollection = collection;
+		this.teamPresetStorage = teamPresetStorage;
+	}
+
+	//	Profile mới: tặng partner khởi đầu và cho vào đội
+	public PlayProfile(UUID trainerId, String profileName, Instant createTime) {
+		this(trainerId, profileName, createTime, new OwnedStarPartnerCollection(), new TeamPresetStorage());
+		StandbyStarPartner starter = StandbyStarPartnerRegistry.getStarPartnerByCode("Ryuusei and Pikachu");
+		ownedStarPartnerCollection.uniteStandbyStarPartner(starter);
+		teamPresetStorage.getActiveTeamPreset().joinTeam(ownedStarPartnerCollection.getStarPartner(starter));
+	}
+
+	//	Profile từ file save: dữ liệu đã có đủ trong collection và storage, không tặng gì thêm
+	public static PlayProfile restore(UUID trainerId, String profileName, Instant createTime,
+									  OwnedStarPartnerCollection collection, TeamPresetStorage teamPresetStorage) {
+		return new PlayProfile(trainerId, profileName, createTime, collection, teamPresetStorage);
 	}
 
 	public PlayProfile(String profileName) {

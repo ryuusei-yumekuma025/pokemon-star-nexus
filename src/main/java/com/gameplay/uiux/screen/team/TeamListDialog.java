@@ -4,10 +4,10 @@ import com.gameplay.data.play.collection.ownedstarpartner.OwnedStarPartner;
 import com.gameplay.data.play.collection.teampreset.TeamPreset;
 import com.gameplay.data.play.collection.teampreset.TeamPresetStorage;
 import com.gameplay.uiux.widget.button.Button;
-import com.gameplay.uiux.widget.collection.team.GlassPainter;
+import com.gameplay.uiux.widget.panel.GlassPainter;
 import com.gameplay.uiux.widget.font.ScreenFonts;
-import com.gameplay.uiux.widget.collection.team.ScrollTrack;
-import com.gameplay.uiux.widget.collection.unit.UnitIconCache;
+import com.gameplay.uiux.widget.panel.ScrollTrack;
+import com.gameplay.uiux.widget.image.UnitIconCache;
 
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;

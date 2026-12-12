@@ -2,7 +2,7 @@ package com.gameplay.uiux.screen.starpartner;
 
 import com.gameplay.data.play.collection.ownedstarpartner.OwnedStarPartner;
 import com.gameplay.uiux.core.Screen;
-import com.gameplay.uiux.widget.collection.unit.UnitIconCache;
+import com.gameplay.uiux.widget.image.UnitIconCache;
 import com.gameplay.uiux.widget.button.Button;
 
 import java.awt.*;

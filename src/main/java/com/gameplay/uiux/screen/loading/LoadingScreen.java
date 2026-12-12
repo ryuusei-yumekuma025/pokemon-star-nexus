@@ -3,8 +3,8 @@ package com.gameplay.uiux.screen.loading;
 import com.gameplay.uiux.audio.MusicPlayer;
 import com.gameplay.uiux.core.Screen;
 import com.gameplay.uiux.core.ScreenManager;
-import com.gameplay.uiux.widget.AnimatedGif;
-import com.gameplay.uiux.widget.OutlinedText;
+import com.gameplay.uiux.widget.image.AnimatedGif;
+import com.gameplay.uiux.widget.text.OutlinedText;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -179,7 +179,7 @@ public class LoadingScreen implements Screen {
 		cancelled = false;
 		shownValue = 0f;
 
-		repaintTimer = new javax.swing.Timer(REPAINT_INTERVAL_MILLIS, e -> screens.requestRepaint());
+		repaintTimer = new Timer(REPAINT_INTERVAL_MILLIS, e -> screens.requestRepaint());
 		repaintTimer.start();
 
 		Thread worker = new Thread(() -> {

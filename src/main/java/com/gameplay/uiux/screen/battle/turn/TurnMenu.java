@@ -9,10 +9,9 @@ import com.gameplay.data.masterdata.template.move.combat.CombatMove;
 import com.gameplay.data.masterdata.template.move.combat.resonance.ResonanceMove;
 import com.gameplay.data.masterdata.template.move.starnexus.StarNexusMove;
 import com.gameplay.data.masterdata.template.move.tactic.TacticMove;
-import com.gameplay.uiux.screen.battle.hp.OutlinedText;
-import com.gameplay.uiux.screen.battle.move.BorderShimmer;
-import com.gameplay.uiux.screen.battle.move.HexCluster;
-import com.gameplay.uiux.screen.battle.move.HexIcon;
+import com.gameplay.uiux.widget.effect.BorderShimmer;
+import com.gameplay.uiux.widget.hex.HexCluster;
+import com.gameplay.uiux.widget.hex.HexIcon;
 import com.gameplay.uiux.screen.battle.move.MoveNameResolver;
 import com.gameplay.uiux.screen.battle.move.MoveTypeStyle;
 import com.gameplay.uiux.widget.font.ScreenFonts;
@@ -49,8 +48,6 @@ public class TurnMenu {
 	private static final float EDGE_DARKNESS = 0.42f;							//	Viền = màu nút nhân hệ số này (cùng tông, đậm hơn)
 	private static final float TYPE_ICON_SCALE = 1.0f;						//	Ảnh hệ phóng to bao nhiêu lần so với bề ngang ô (hình trắng nằm giữa ảnh nên phần phóng ra chỉ là màu nền)
 	private static final float EDGE_WIDTH = 4f;									//	Độ dày viền hex
-	private static final float ICON_DARKNESS = 0.32f;							//	Icon = màu nút nhân hệ số này (nhỏ hơn = đậm hơn)
-	private static final int ICON_THICKNESS = 5;								//	Làm dày nét icon thêm bấy nhiêu px (trên ảnh gốc 480 px)
 	private static final int ICON_SIZE = 64;									//	Icon trong ô menu gốc
 	private static final String TACTIC_ICON = "ui/battle/icon/tactic.png";		//	Icon Tactic (thiếu ảnh thì ô hiện chữ)
 	private static final String END_ICON = "ui/battle/icon/end.png";			//	Icon Kết thúc lượt (thiếu ảnh thì ô hiện chữ)
@@ -63,15 +60,12 @@ public class TurnMenu {
 	private static final Color CELL_TOP = new Color(116, 168, 250);
 	private static final Color CELL_BOTTOM = new Color(64, 112, 206);
 	private static final Color DEFAULT_OUTLINE = new Color(8, 18, 50, 235);	//	Viền chữ mặc định
-	private static final Color CELL_EDGE = new Color(10, 24, 60);
 	private static final Color COMBAT_TOP = new Color(228, 78, 78);			//	Màu "chiến đấu": đỏ thẫm, để icon đỏ cam nổi lên
 	private static final Color COMBAT_BOTTOM = new Color(164, 40, 52);
 	private static final Color NEXUS_TOP = new Color(150, 96, 232);
 	private static final Color NEXUS_BOTTOM = new Color(86, 52, 170);
 	private static final Color END_TOP = new Color(252, 204, 84);
 	private static final Color END_BOTTOM = new Color(214, 134, 36);
-	private static final Color BACK_TOP = new Color(96, 110, 134);				//	Ô giữa "Quay lại": xám xanh, luôn hiện
-	private static final Color BACK_BOTTOM = new Color(52, 62, 84);
 	private static final Color FLEE_TOP = new Color(170, 84, 90);
 	private static final Color FLEE_BOTTOM = new Color(96, 40, 52);
 
@@ -406,11 +400,6 @@ public class TurnMenu {
 			baseline += lineHeight;
 		}
 		return new ActionHit(shape, action);
-	}
-
-	//	Màu icon: cùng tông với nút nhưng đậm hơn nhiều
-	private static Color deeper(Color top, Color bottom) {
-		return shade(top, bottom, ICON_DARKNESS);
 	}
 
 	//	Màu viền: cùng tông với nút nhưng đậm hơn

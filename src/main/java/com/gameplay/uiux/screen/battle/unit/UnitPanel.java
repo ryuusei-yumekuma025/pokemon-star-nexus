@@ -3,9 +3,9 @@ package com.gameplay.uiux.screen.battle.unit;
 import com.gameplay.battle.engine.entity.unit.BattleUnit;
 import com.gameplay.uiux.screen.battle.energy.ether.EtherBar;
 import com.gameplay.uiux.screen.battle.energy.ether.EtherSpend;
-import com.gameplay.uiux.screen.battle.hp.BevelBar;
+import com.gameplay.uiux.widget.bar.BevelBar;
 import com.gameplay.uiux.screen.battle.hp.HpDisplay;
-import com.gameplay.uiux.screen.battle.hp.OutlinedText;
+import com.gameplay.uiux.widget.text.OutlineLabel;
 
 import java.awt.*;
 import java.util.function.Function;
@@ -73,11 +73,11 @@ public class UnitPanel {
 		int bottom = barY + BAR_HEIGHT;
 
 		g.setFont(g.getFont().deriveFont(Font.BOLD, 15f));								//	Phần trăm đè giữa cạnh dưới của thanh
-		OutlinedText.drawCentered(g, percent + "%", x + WIDTH / 2, barY + 6, text);
+		OutlineLabel.drawCentered(g, percent + "%", x + WIDTH / 2, barY + 6, text);
 
 		if (unit.isAlly()) {														//	Đối thủ không hiện số HP, chỉ có thanh và %
 			g.setFont(g.getFont().deriveFont(Font.BOLD, 13f));							//	HP / HP cùng hàng với cấp, sát mép phải
-			OutlinedText.drawRight(g, current + " / " + max, x + WIDTH, y + 19, text);
+			OutlineLabel.drawRight(g, current + " / " + max, x + WIDTH, y + 19, text);
 		}
 
 		etherBar.paint(g, unit, x, bottom + 5, WIDTH, ETHER_HEIGHT, unit.isAlly());		//	Ether ngay dưới thanh HP; đối thủ có thanh nhưng không hiện số
@@ -99,6 +99,6 @@ public class UnitPanel {
 			}
 			text = text.substring(0, text.length() - 1);
 		}
-		OutlinedText.draw(g, text, x, baseline, color);
+		OutlineLabel.draw(g, text, x, baseline, color);
 	}
 }

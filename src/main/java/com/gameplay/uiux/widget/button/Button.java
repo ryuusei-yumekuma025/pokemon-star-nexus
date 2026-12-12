@@ -18,7 +18,6 @@ public class Button {
     private boolean enabled = true;
     private BufferedImage frame;                               //  Khung ảnh 9-slice (vd. save đầu tiên); null = không dùng
     private int frameSlice;                                    //  Độ dày góc của ảnh khung (px trong ảnh gốc)
-    private float fontSize;                                    //  0 = tự chọn theo chiều cao nút
     private int fontStyle = -1;                                //  -1 = theo font; hoặc Font.PLAIN / Font.BOLD
     private Font font;                                        //  Font riêng của nút (null = font mặc định, in đậm)
     private boolean card;                                      //  true: thẻ giấy da (viền kép + đinh tán ở góc)
@@ -60,12 +59,6 @@ public class Button {
     //  Font riêng cho chữ của nút; kiểu chữ (đậm/thường) lấy theo chính font truyền vào
     public Button setFont(Font font) {
        this.font = font;
-       return this;
-    }
-
-    //  Ép cỡ chữ cho nút này (0 = tự chọn theo chiều cao nút)
-    public Button setFontSize(float fontSize) {
-       this.fontSize = fontSize;
        return this;
     }
 
@@ -228,9 +221,6 @@ public class Button {
     }
 
     private Font fontFor(Graphics2D g2, float size) {
-       if (fontSize > 0) {
-          size = fontSize;
-       }
        Font base = (font != null) ? font : g2.getFont();
        if (fontStyle >= 0) {
           return base.deriveFont(fontStyle, size);

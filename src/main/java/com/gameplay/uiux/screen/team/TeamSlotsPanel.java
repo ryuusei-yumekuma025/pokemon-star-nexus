@@ -2,8 +2,8 @@ package com.gameplay.uiux.screen.team;
 
 import com.gameplay.data.play.collection.ownedstarpartner.OwnedStarPartner;
 import com.gameplay.data.play.collection.teampreset.TeamPreset;
-import com.gameplay.uiux.widget.collection.unit.UnitIconCache;
-import com.gameplay.uiux.widget.collection.team.GlassPainter;
+import com.gameplay.uiux.widget.image.UnitIconCache;
+import com.gameplay.uiux.widget.panel.GlassPainter;
 import com.gameplay.uiux.widget.font.ScreenFonts;
 
 import java.awt.*;

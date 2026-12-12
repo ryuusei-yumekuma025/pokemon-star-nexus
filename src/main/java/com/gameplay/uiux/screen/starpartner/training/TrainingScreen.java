@@ -1,15 +1,16 @@
 package com.gameplay.uiux.screen.starpartner.training;
 
+import com.gameplay.uiux.widget.bar.ExpBar;
 import com.gameplay.data.masterdata.data.config.LevelConfig;
 import com.gameplay.data.masterdata.template.move.Move;
 import com.gameplay.data.play.collection.ownedstarpartner.OwnedStarPartner;
 import com.gameplay.uiux.core.Screen;
 import com.gameplay.uiux.screen.battle.move.MoveTypeStyle;
 import com.gameplay.uiux.widget.button.Button;
-import com.gameplay.uiux.widget.collection.team.GlassPainter;
-import com.gameplay.uiux.widget.collection.unit.UnitIconCache;
+import com.gameplay.uiux.widget.panel.GlassPainter;
+import com.gameplay.uiux.widget.image.UnitIconCache;
 import com.gameplay.uiux.widget.font.ScreenFonts;
-import com.gameplay.uiux.widget.font.StyledText;
+import com.gameplay.uiux.widget.text.StyledText;
 import com.i18n.I18n;
 import com.utils.StringUtils;
 

@@ -86,7 +86,7 @@ public class TargetResolver {
 			return null;
 		}
 
-		return LineLayout.columnOf(unit, side.getActiveUnits());		//	Boss (MONARCH+) luôn ở cột 0
+		return LineLayout.columnOf(unit, side.getUnits());			//	Tính theo cả unit đã gục (hàng không khép lại, đúng ô đang vẽ trên màn hình); boss (MONARCH+) luôn ở cột 0
 	}
 
 	/*------------------------------------------------------------------------------------------------------------------
@@ -172,7 +172,7 @@ public class TargetResolver {
 			return List.of();
 		}
 
-		List<BattleUnit> line = side.getActiveUnits();
+		List<BattleUnit> line = side.getUnits();							//	Cột tính theo cả unit đã gục, nhưng unit đã gục không được tính là kề
 		Integer center = LineLayout.columnOf(unit, line);
 		if (center == null) {
 			return List.of();
@@ -182,7 +182,7 @@ public class TargetResolver {
 		List<BattleUnit> result = new ArrayList<>(2);
 		int[] columns = LineLayout.columns(line);
 		for (int i = 0; i < line.size(); i++) {
-			if (line.get(i) != unit && Math.abs(columns[i] - center) <= 2) {
+			if (line.get(i) != unit && !line.get(i).isFainted() && Math.abs(columns[i] - center) <= 2) {
 				result.add(line.get(i));
 			}
 		}

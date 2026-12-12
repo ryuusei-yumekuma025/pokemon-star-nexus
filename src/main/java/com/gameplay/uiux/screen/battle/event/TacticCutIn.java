@@ -1,8 +1,8 @@
 package com.gameplay.uiux.screen.battle.event;
 
-import com.gameplay.uiux.widget.collection.unit.UnitIconCache;
+import com.gameplay.uiux.widget.image.UnitIconCache;
 import com.gameplay.uiux.widget.font.ScreenFonts;
-import com.gameplay.uiux.widget.font.StyledText;
+import com.gameplay.uiux.widget.text.StyledText;
 
 import java.awt.*;
 import java.awt.geom.Path2D;

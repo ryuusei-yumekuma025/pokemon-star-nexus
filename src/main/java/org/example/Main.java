@@ -4,12 +4,14 @@ import com.gameplay.data.masterdata.data.config.LevelConfig;
 import com.gameplay.data.masterdata.data.master.GameMasterDataBootstrap;
 import com.gameplay.data.masterdata.data.master.registry.move.combat.PokemonMoveRegistry;
 import com.gameplay.data.masterdata.data.master.registry.move.combat.ResonanceMoveRegistry;
+import com.gameplay.data.masterdata.data.master.registry.move.starnexus.StarNexusMoveRegistry;
 import com.gameplay.data.masterdata.data.master.registry.move.tactic.ItemMoveRegistry;
 import com.gameplay.data.masterdata.data.master.registry.move.tactic.TrainerMoveRegistry;
 import com.gameplay.data.masterdata.data.master.registry.unit.enemy.StarEnemyRegistry;
 import com.gameplay.data.masterdata.data.master.registry.unit.starpartner.StandbyStarPartnerRegistry;
 import com.gameplay.data.masterdata.template.move.combat.pokemon.PokemonMove;
 import com.gameplay.data.masterdata.template.move.combat.resonance.ResonanceMove;
+import com.gameplay.data.masterdata.template.move.starnexus.StarNexusMove;
 import com.gameplay.data.masterdata.template.move.tactic.item.ItemMove;
 import com.gameplay.data.masterdata.template.move.tactic.trainer.TrainerMove;
 import com.gameplay.data.masterdata.template.unit.type.enemy.StarEnemy;
@@ -55,6 +57,10 @@ public class Main {
 
 		for (ItemMove itemMove : ItemMoveRegistry.getAllItemMoves()) {
 			System.out.println(itemMove.getMoveId() + " " + itemMove.getMoveCode());
+		}
+
+		for (StarNexusMove starNexusMove : StarNexusMoveRegistry.getAllResonanceMoves()) {
+			System.out.println(starNexusMove.getMoveId() + " " + starNexusMove.getMoveCode());
 		}
 	}
 }

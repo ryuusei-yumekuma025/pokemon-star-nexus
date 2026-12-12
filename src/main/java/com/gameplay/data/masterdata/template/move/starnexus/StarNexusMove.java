@@ -131,7 +131,7 @@ public class StarNexusMove extends Move {
 		private ConstellationPhase constellationPhase;
 
 		public Builder(String starPartnerId, int moveId, String moveCode, PokemonMove movePrototype) {
-			super("SNM_" + starPartnerId + movePrototype.getMoveId().substring(3) + String.format("%03d", moveId), moveCode);
+			super("SNM_" + starPartnerId.substring(4) + movePrototype.getMoveId().substring(3) + String.format("%03d", moveId), moveCode);
 			this.starPartnerId = StringUtils.upperSnakeCase(starPartnerId);
 			this.movePrototype = movePrototype;
 			this.moveType = movePrototype.getMoveType();

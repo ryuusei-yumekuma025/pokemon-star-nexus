@@ -1,12 +1,11 @@
 package com.gameplay.uiux.screen.save;
 
 import com.gameplay.data.play.save.data.SaveData;
-import com.gameplay.uiux.audio.MusicPlayer;
 import com.gameplay.uiux.core.Screen;
-import com.gameplay.uiux.widget.AnimatedGif;
+import com.gameplay.uiux.widget.image.AnimatedGif;
 import com.gameplay.uiux.widget.button.Button;
 import com.gameplay.uiux.widget.button.IconButton;
-import com.gameplay.uiux.widget.title.MeteorShower;
+import com.gameplay.uiux.widget.effect.MeteorShower;
 import com.i18n.I18n;
 
 import javax.imageio.ImageIO;

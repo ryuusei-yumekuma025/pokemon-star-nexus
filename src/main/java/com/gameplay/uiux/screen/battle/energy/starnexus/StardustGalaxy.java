@@ -5,14 +5,12 @@ import com.gameplay.battle.engine.entity.unit.starnexus.StardustTuning;
 import com.gameplay.data.masterdata.template.move.starnexus.StarNexusMove;
 import com.gameplay.uiux.screen.battle.move.MoveTypeStyle;
 import com.gameplay.uiux.screen.battle.unit.BattleUnitIcon;
-import com.gameplay.uiux.widget.font.ScreenFonts;
 
 import java.awt.*;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
-import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -27,16 +25,14 @@ public class StardustGalaxy {
 	private static final int ROW_GAP = 8;										//	Khe giữa hai hàng unit
 	private static final int ICON = 56;											//	Cạnh icon unit (bên trái khung tròn)
 	private static final int ICON_GAP = 10;										//	Khe giữa icon và khung tròn
-	private static final int PILLS_GAP = 14;									//	Khe giữa khung tròn và cột nút phase
 	private static final int RING_WIDTH = 5;
 	private static final int SEGMENTS = StardustTuning.STARDUST_PER_NOVA;		//	Viền chia 7 phần: mỗi phần = 1 stardust
 	private static final double SEGMENT_GAP_DEGREES = 9;
 	private static final double GRAY_DARKEN = 0.7;								//	Độ sáng còn lại của hàng unit đã ngã xuống
-	private static final int PILL_HEIGHT = 24;
-	private static final int PILL_GAP = 6;
 	private static final double FILL_PER_SECOND = 9;							//	Tốc độ nạp thêm (stardust / giây)
 	private static final double DRAIN_PER_SECOND = 30;							//	Tốc độ tụt khi tiêu nova
 	private static final long POP_NANOS = 520_000_000L;						//	Một ngôi sao mới "bật" ra trong chừng này thời gian
+	private static final int HOTKEY_COUNT = 3;									//	Số hàng đầu có phím tắt (1 / 2 / 3) và được ghi số vị trí bên cạnh
 
 	//	Vị trí 7 ngôi sao (theo tỉ lệ bán kính trong), đi thành một đường gấp khúc: sao n nối với n + 1
 	private static final double[][] STARS = {
@@ -94,6 +90,17 @@ public class StardustGalaxy {
 			}
 		}
 		return 0;
+	}
+
+	//	Chọn unit ở vị trí (hàng) thứ position tính từ 1 (phím 1 / 2 / 3): true nếu có hàng đó; sau đó getSelectedUser() trả đúng unit này
+	public boolean selectPosition(int position) {
+		if (position < 1 || position > HOTKEY_COUNT || position > shownUnits.size()) {
+			return false;
+		}
+
+		selected = shownUnits.get(position - 1);
+		selectedNow = selected;
+		return true;
 	}
 
 	//	Phase cao nhất unit đang chọn dùng được với năng lượng hiện tại (0 = chưa đủ nova cho phase nào)
@@ -171,6 +178,9 @@ public class StardustGalaxy {
 				paintIcon(g, unit, left, cy - ICON / 2, isSelected, colorA);
 				paintGalaxy(g, state, unit.getStardustTuning(), circleX, cy, now, isSelected, isActive, colorA, colorB);
 			}
+			if (i < HOTKEY_COUNT) {
+				paintPosition(g, i + 1, left, cy - ICON / 2, unit.isFainted(), isSelected);					//	Số vị trí = phím tắt dùng Star Nexus của hàng này
+			}
 			hits.add(new Rectangle2D.Double(left, rowTop, ICON + ICON_GAP + diameter, rowHeight));
 			busy |= unit.getStardustTuning().getNova() > 0;						//	Sao lấp lánh liên tục nên cần vẽ lại đều
 		}
@@ -178,6 +188,25 @@ public class StardustGalaxy {
 
 		animating = busy;
 		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, oldAa == null ? RenderingHints.VALUE_ANTIALIAS_DEFAULT : oldAa);
+	}
+
+	//	Số vị trí (1 / 2 / 3) ở góc trên trái icon unit: bấm phím số đó là dùng Star Nexus của hàng này
+	private static void paintPosition(Graphics2D g, int position, int iconX, int iconY, boolean fainted, boolean isSelected) {
+		int size = 18;
+		int x = iconX - size / 2 + 2;
+		int y = iconY - size / 2 + 2;
+		g.setColor(new Color(8, 14, 36, 225));
+		g.fill(new Ellipse2D.Double(x, y, size, size));
+		g.setStroke(new BasicStroke(1.6f));
+		g.setColor(fainted ? new Color(150, 150, 160) : (isSelected ? new Color(255, 220, 90) : new Color(210, 220, 255)));
+		g.draw(new Ellipse2D.Double(x, y, size, size));
+		g.setStroke(new BasicStroke(1f));
+		String text = String.valueOf(position);
+		Font font = g.getFont().deriveFont(Font.BOLD, 13f);
+		FontMetrics metrics = g.getFontMetrics(font);
+		g.setFont(font);
+		g.setColor(fainted ? new Color(170, 170, 180) : Color.WHITE);
+		g.drawString(text, x + (size - metrics.stringWidth(text)) / 2, y + (size + metrics.getAscent() - metrics.getDescent()) / 2);
 	}
 
 	//	Vẽ phần việc vào ảnh nháp rồi khử màu (xám, tối hơn) trước khi đặt lên màn hình; painter nhận toạ độ gốc của ảnh nháp (ox, oy) để trừ đi

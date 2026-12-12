@@ -12,8 +12,9 @@ public enum MoveTarget {
 
 	ALL_ON_FIELD(1, 2, 3, 5, 6, 7),
 	ALL_OPPONENTS(3, 5, 6),
-	ALL_ALLIES(1, 2, 5, 6)
+	ALL_ALLIES(1, 2, 5, 6),
 
+	ALLIED_SIDE(1, 2, 4, 6, 7)
 	;
 
 	private static final int canAimTarget = 1;

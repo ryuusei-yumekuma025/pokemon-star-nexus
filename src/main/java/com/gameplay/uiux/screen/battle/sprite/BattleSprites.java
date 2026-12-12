@@ -67,7 +67,7 @@ public class BattleSprites {
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Events																											*/
 
-	//	attacker vừa ra đòn lên target: chạy lần lượt các anim của chiêu, anim có Hit thì lao tới mục tiêu (nếu khác chính nó)
+	//	attacker vừa ra đòn lên target: chạy lần lượt các anim của chiêu, anim có Hit thì lao tới mục tiêu (chỉ khi mục tiêu là phe địch; chiêu lên mình / đồng đội thì đứng tại chỗ)
 	public void onAttack(BattleUnit attacker, BattleUnit target, BattleView view, List<String> anims) {
 		UnitSprite sprite = spriteOf(attacker);
 		if (sprite == null) {
@@ -75,7 +75,7 @@ public class BattleSprites {
 		}
 
 		Rectangle from = view.boundsOf(attacker);
-		Rectangle to = (target == null || target == attacker) ? null : view.boundsOf(target);
+		Rectangle to = (target == null || target == attacker || target.isAlly() == attacker.isAlly()) ? null : view.boundsOf(target);
 		if (from == null || to == null) {
 			sprite.playSequence(anims, 0, 0);
 			return;

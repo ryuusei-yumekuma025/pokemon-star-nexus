@@ -1,8 +1,7 @@
 package com.gameplay.uiux.screen.battle.energy.ether;
 
 import com.gameplay.battle.engine.entity.unit.BattleUnit;
-import com.gameplay.uiux.screen.battle.hp.BevelBar;
-import com.gameplay.uiux.screen.battle.hp.OutlinedText;
+import com.gameplay.uiux.widget.bar.BevelBar;
 
 import java.awt.*;
 import java.awt.font.GlyphVector;
@@ -34,6 +33,11 @@ public class EtherBar {
 
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Constructor																										*/
+
+	//	Không có chiêu xem trước (thanh Ether của boss): không cần EtherSpend
+	public EtherBar() {
+		this(null);
+	}
 
 	public EtherBar(EtherSpend spend) {
 		this.spend = (spend == null) ? new EtherSpend() : spend;

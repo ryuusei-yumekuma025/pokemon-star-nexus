@@ -1,5 +1,6 @@
 package com.gameplay.uiux.screen.battle;
 
+import com.i18n.I18n;
 import com.gameplay.battle.engine.entity.battlefield.BattleField;
 import com.gameplay.battle.engine.entity.turn.BattleTurn;
 import com.gameplay.battle.engine.entity.turn.step.MoveHitResult;
@@ -75,10 +76,7 @@ public class BattleScreen implements Screen {
 	private final BattleSprites sprites = BattleSprites
 			.withSleepCheck(unit -> unit.getPartnerPokemon().getStatusCondition() == StatusCondition.SLEEP);
 	private final MoveAnimationResolver moveAnimations = new KeyedMoveAnimationResolver(				//	Chiêu nào chạy anim nào; đổi nguồn dữ liệu thì thay đối tượng này
-			Map.of(MoveIds.pokemonMove(284), List.of("Charge", "Shoot"), "ERUPTION", List.of("Charge", "Shoot"),
-					MoveIds.pokemonMove(85), List.of("Charge", "Shock|Shoot"), "THUNDERBOLT", List.of("Charge", "Shock|Shoot"),
-					MoveIds.pokemonMove(89), List.of("Hop|Attack"), "EARTHQUAKE", List.of("Hop|Attack"),
-					MoveIds.pokemonMove(412), List.of("Charge", "Shoot"), "ENERGY_BALL", List.of("Charge", "Shoot")), new DefaultMoveAnimationResolver());	//	Eruption (pm_000284): nạp rồi bắn; Star Nexus move tra theo move gốc (prototype) nên cùng chiêu gốc thì cùng anim
+			animTable(), new DefaultMoveAnimationResolver());	//	Eruption (pm_000284): nạp rồi bắn; Star Nexus move tra theo move gốc (prototype) nên cùng chiêu gốc thì cùng anim
 	private final MoveEffectResolver moveEffectResolver = new DefaultMoveEffectResolver();			//	Chiêu nào có hiệu ứng gì trên sân (đạn, dung nham...)
 	private final MoveEffectPlayer moveEffects = new MoveEffectPlayer();
 	private static final boolean DEBUG_MOVE_EFFECTS = true;									//	Bật: in ra console id chiêu, anim và hiệu ứng tra được mỗi lần ra đòn (tắt khi đã chạy đúng)
@@ -86,7 +84,7 @@ public class BattleScreen implements Screen {
 	private volatile long phaseHoldUntil;
 	private volatile BattleTurn announcedMove;									//	Lượt đã chạy anim trước khi engine trừ HP (không chạy lại lúc báo kết quả)
 	private volatile BattleUnit announcedNexus;
-	private volatile EffectivenessLabel effectivenessLabel;								//	Chữ hiệu quả hệ (i18n); null = không hiện. Gắn bằng setEffectivenessI18n
+	private volatile EffectivenessLabel effectivenessLabel = EffectivenessLabel.ofI18n(key -> I18n.get(key, ""));								//	Chữ hiệu quả hệ (i18n); null = không hiện. Mặc định lấy từ I18n (khoá type.effectiveness.*), setEffectivenessI18n để thay hàm tra
 	private final Map<BattleUnit, Integer> lastPhase = new HashMap<>();	//	Phase đã thấy của từng unit (phát hiện boss đổi phase)
 	private javax.swing.Timer animation;								//	Vẽ liên tục khi có hiệu ứng / thanh HP đang chạy
 
@@ -103,6 +101,7 @@ public class BattleScreen implements Screen {
 	private static final int PACE_AFTER_MOVE_MS = 700;						//	Sau khi ra đòn: chờ anim chạy xong rồi cộng thêm chừng này cho số sát thương nổi
 	private static final int GALAXY_LEFT = 16;								//	Ngân hà stardust: cột dọc sát mép trái
 	private static final int GALAXY_BOTTOM = 16;							//	Cách đáy màn hình: nằm dưới cùng
+	private static final boolean DIGIT_SELECTS_POSITION = true;				//	true: phím 1 / 2 / 3 = dùng Star Nexus của unit ở vị trí 1 / 2 / 3 (số ghi cạnh ngân hà); false (đường lui): phím số = phase 1 / 2 / 3 của unit đang chọn
 
 	private final StardustGalaxy galaxy;									//	Ngân hà stardust góc trái dưới: nạp, chòm sao, phím 1 / 2 / 3 dùng tuyệt kĩ
 	private final Map<BattleUnit, Integer> nexusQueued = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());	//	Unit đã chọn Star Nexus đang chờ dùng -> phase (hiện vòng bảy sắc dưới chân)
@@ -121,6 +120,25 @@ public class BattleScreen implements Screen {
 	private final ResultPanel resultPanel = new ResultPanel();
 
 	private final ActionQueueBar queueBar;
+
+	//	Bảng anim của sprite theo chiêu (id và mã chiêu); chiêu không có trong bảng thì theo bộ chọn mặc định. Dùng HashMap để thêm bao nhiêu chiêu cũng được
+	private static Map<String, List<String>> animTable() {
+		Map<String, List<String>> table = new HashMap<>();
+		putAnim(table, 284, "ERUPTION", List.of("Charge", "Shoot"));
+		putAnim(table, 85, "THUNDERBOLT", List.of("Charge", "Shock|Shoot"));
+		putAnim(table, 9, "THUNDER_PUNCH", List.of("Attack"));
+		putAnim(table, 89, "EARTHQUAKE", List.of("Hop|Attack"));
+		putAnim(table, 113, "LIGHT_SCREEN", List.of("Charge", "Attack"));
+		putAnim(table, 412, "ENERGY_BALL", List.of("Charge", "Shoot"));
+		putAnim(table, 76, "SOLAR_BEAM", List.of("Charge", "Shoot"));
+		putAnim(table, 221, "SACRED_FIRE", List.of("Charge", "Shoot"));
+		return table;
+	}
+
+	private static void putAnim(Map<String, List<String>> table, int moveNumber, String code, List<String> anims) {
+		table.put(MoveIds.pokemonMove(moveNumber), anims);
+		table.put(code, anims);
+	}
 
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Constructor																										*/
@@ -227,7 +245,7 @@ public class BattleScreen implements Screen {
 						String actor = unitName.apply(user);
 						String label = StardustTuning.labelOf(nexus.phase());
 						if (announcedNexus != user) {
-							effects.addBanner("Star Nexus - " + label + "!");		//	Đã chạy trước (beforeStarNexus) thì biểu ngữ đã hiện rồi
+							effects.addBanner(I18n.get("move.star_nexus." + nexus.move().getMoveId().substring(4)) + label + "!");
 						}
 						log.add(actor + " dùng Star Nexus - " + label + "!");
 						long delay = (announcedNexus == user) ? 0 : startAttack(user, nexus.move().getMovePrototype(), nexus.hits().stream().map(MoveHitResult::target).distinct().toList());
@@ -353,7 +371,7 @@ public class BattleScreen implements Screen {
 			}
 
 			announcedNexus = user;
-			effects.addBanner("Star Nexus - " + StardustTuning.labelOf(phase) + "!");
+			effects.addBanner(I18n.get("move.star_nexus." + nexus.getMoveId().substring(4)) + " - " + StardustTuning.labelOf(phase) + "!");
 			sleep(startAttack(user, nexus.getMovePrototype(), hit));
 		}
 
@@ -583,7 +601,7 @@ public class BattleScreen implements Screen {
 		}
 	}
 
-	//	Phím 1 / 2 / 3 hoặc bấm nút phase ở ngân hà: unit đang chọn dùng Star Nexus ở phase đó, bất cứ lúc nào (kể cả lượt đối thủ: xếp hàng, dùng ở cửa sổ kế tiếp)
+	//	Phím 1 / 2 / 3 (vị trí unit) hoặc bấm khung ngân hà: unit đang chọn dùng Star Nexus ở phase đó (0 = mức năng lượng hiện tại), bất cứ lúc nào (kể cả lượt đối thủ: xếp hàng, dùng ở cửa sổ kế tiếp)
 	private void activateNexus(int phase) {
 		BattleUnit user = galaxy.getSelectedUser();
 		if (phase == 0) {
@@ -858,7 +876,11 @@ public class BattleScreen implements Screen {
 
 		int digit = digitOf(key);										//	1 / 2 / 3 (hàng số hoặc bàn phím số): dùng tuyệt kĩ ở phase đó
 		if (digit > 0) {
-			activateNexus(digit);
+			if (!DIGIT_SELECTS_POSITION) {
+				activateNexus(digit);
+			} else if (galaxy.selectPosition(digit)) {
+				activateNexus(0);											//	Unit ở vị trí đó dùng tuyệt kĩ ở mức năng lượng hiện tại (bấm lại để huỷ)
+			}
 			screens.requestRepaint();
 			return;
 		}

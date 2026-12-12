@@ -2,8 +2,6 @@ package com.gameplay.uiux.screen.battle.unit;
 
 import com.gameplay.battle.engine.entity.unit.BattleUnit;
 import com.gameplay.battle.engine.entity.turn.action.target.LineLayout;
-import com.gameplay.data.masterdata.content.EnemyProfile;
-import com.gameplay.data.masterdata.template.unit.type.enemy.EnemyRank;
 
 import java.awt.*;
 
@@ -23,11 +21,6 @@ public final class UnitBadge {
 
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Rules																											*/
-
-	//	Hạng của unit nếu là kẻ địch từ stage (EnemyProfile); bên mình hoặc profile khác thì null
-	public static EnemyRank rankOf(BattleUnit unit) {
-		return (unit.getUnitProfile() instanceof EnemyProfile enemy) ? enemy.getStarUnit().getEnemyRank() : null;
-	}
 
 	public static boolean isBoss(BattleUnit unit) {
 		return LineLayout.isCentered(unit);						//	Cùng ngưỡng với vị trí giữa hàng của engine

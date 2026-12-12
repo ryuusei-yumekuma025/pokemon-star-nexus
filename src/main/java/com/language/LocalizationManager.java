@@ -22,6 +22,7 @@ public class LocalizationManager {
 			"move.movepool.resonance.resonance_move",
 			"move.movepool.trainer.trainer_move",
 			"move.movepool.item.item_move",
+			"move.movepool.star_nexus.star_nexus_move",
 
 			"trainer.trainer",
 

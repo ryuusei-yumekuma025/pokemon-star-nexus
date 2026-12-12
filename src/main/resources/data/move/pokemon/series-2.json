@@ -1,5 +1,33 @@
 [
 	{
+		"id" : 172,
+		"code" : "FLAME_WHEEL",
+		"type" : "FIRE",
+		"category" : "PHYSICAL",
+		"tier" : 2,
+		"base_power" : 60,
+		"accuracy" : 100.0,
+		"action_speed" : 5.0,
+		"sync_ether_cost" : 10,
+		"stardust_tuning" : 2,
+		"target" : "SINGLE_TARGET",
+		"tags" : ["CONTACT"]
+	},
+	{
+		"id" : 221,
+		"code" : "SACRED_FIRE",
+		"type" : "FIRE",
+		"category" : "PHYSICAL",
+		"tier" : 3,
+		"base_power" : 110,
+		"accuracy" : 95.0,
+		"action_speed" : 0.0,
+		"sync_ether_cost" : 18,
+		"stardust_tuning" : 4,
+		"target" : "SINGLE_TARGET",
+		"tags" : []
+	},
+	{
 		"id" : 224,
 		"code" : "MEGAHORN",
 		"type" : "BUG",

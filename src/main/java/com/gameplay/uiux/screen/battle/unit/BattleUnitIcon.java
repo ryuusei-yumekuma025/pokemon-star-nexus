@@ -1,7 +1,7 @@
 package com.gameplay.uiux.screen.battle.unit;
 
 import com.gameplay.battle.engine.entity.unit.BattleUnit;
-import com.gameplay.uiux.widget.collection.unit.UnitIconCache;
+import com.gameplay.uiux.widget.image.UnitIconCache;
 
 import java.awt.*;
 

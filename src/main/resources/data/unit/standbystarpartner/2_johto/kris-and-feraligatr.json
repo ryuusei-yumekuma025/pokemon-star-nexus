@@ -15,13 +15,13 @@
 		"resonance_moves" : [
 			{
 				"id" : 0,
-				"code" : "AQUA_ENERGY_BALL",
-				"prototype" : "ENERGY_BALL",
+				"code" : "AQUARIUS_WATERFALL",
+				"prototype" : "WATERFALL",
 				"base_power" : 100,
 				"accuracy" : 100.0,
 				"action_speed" : 0.0,
 				"sync_ether_cost" : 20,
-				"stardust_tuning" : 3,
+				"stardust_tuning" : 5,
 				"target" : "SINGLE_TARGET",
 				"tags" : []
 			}
@@ -29,8 +29,8 @@
 		"star_nexus_moves" : [
 			{
 				"id" : 0,
-				"code" : "ERUPTION_OF_ADVENTURER_SPIRIT",
-				"prototype" : "ERUPTION",
+				"code" : "CRYSTAL_MIND_WATERFALL",
+				"prototype" : "WATERFALL",
 				"base_power" : 210,
 				"target" : "SINGLE_TARGET",
 				"tags" : []
@@ -49,12 +49,12 @@
 				"top_growth" :		[3.36, 1.6, 1.8, 3.2, 1.8, 3.4]
 			},
 			"moveset" : [
-				"PM/LIGHT_SCREEN",
-				"RM/SUNSHINE_ENERGY_BALL",
-				"IM/X_SP_ATK",
-				"TM/SUNSHINE_MOOD"
+				"RM/AQUARIUS_WATERFALL",
+				"PM/WATERFALL",
+				"IM/X_ATTACK",
+				"TM/CLEAR_MIND"
 			],
-			"star_nexus_move" : "ERUPTION_OF_ADVENTURER_SPIRIT"
+			"star_nexus_move" : "CRYSTAL_MIND_WATERFALL"
 		}
 	]
 }

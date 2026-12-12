@@ -127,13 +127,14 @@ public class FullPlayProfileCodec implements PlayProfileCodec {
 		props.load(new InputStreamReader(in, StandardCharsets.UTF_8));
 
 		try {
-			PlayProfile profile = new PlayProfile(UUID.fromString(props.getProperty("trainer_id")),
-					props.getProperty("profile_name"), Instant.parse(props.getProperty("create_time")));
+			OwnedStarPartnerCollection collection = new OwnedStarPartnerCollection();				//	Rỗng: không tặng partner khởi đầu, mọi thứ lấy từ file save, đúng thứ tự đã lưu
+			TeamPresetStorage storage = new TeamPresetStorage();
 
-			List<OwnedStarPartner<?>> partners = readPartners(props, profile.getOwnedStarPartnerCollection());
-			readTeams(props, profile.getTeamPresetStorage(), partners);
+			List<OwnedStarPartner<?>> partners = readPartners(props, collection);
+			readTeams(props, storage, partners);
 
-			return profile;
+			return PlayProfile.restore(UUID.fromString(props.getProperty("trainer_id")), props.getProperty("profile_name"),
+					Instant.parse(props.getProperty("create_time")), collection, storage);
 		} catch (RuntimeException e) {
 			throw new IOException("Broken Save File.", e);
 		}

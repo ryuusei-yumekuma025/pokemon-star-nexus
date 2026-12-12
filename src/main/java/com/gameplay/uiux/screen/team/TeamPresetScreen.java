@@ -6,7 +6,7 @@ import com.gameplay.data.play.collection.teampreset.TeamPresetStorage;
 import com.gameplay.uiux.core.Screen;
 import com.gameplay.uiux.core.ScreenManager;
 import com.gameplay.uiux.widget.button.Button;
-import com.gameplay.uiux.widget.collection.team.GlassPainter;
+import com.gameplay.uiux.widget.panel.GlassPainter;
 import com.gameplay.uiux.widget.font.ScreenFonts;
 
 import javax.swing.JOptionPane;

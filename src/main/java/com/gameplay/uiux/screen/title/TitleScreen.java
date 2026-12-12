@@ -3,10 +3,10 @@ package com.gameplay.uiux.screen.title;
 import com.gameplay.uiux.audio.MusicPlayer;
 import com.gameplay.uiux.core.Screen;
 import com.gameplay.uiux.core.ScreenManager;
-import com.gameplay.uiux.widget.CoverImage;
-import com.gameplay.uiux.widget.ImageAssets;
-import com.gameplay.uiux.widget.title.MeteorShower;
-import com.gameplay.uiux.widget.OutlinedText;
+import com.gameplay.uiux.widget.image.CoverImage;
+import com.gameplay.uiux.widget.image.ImageAssets;
+import com.gameplay.uiux.widget.effect.MeteorShower;
+import com.gameplay.uiux.widget.text.OutlinedText;
 
 import javax.swing.*;
 import java.awt.*;
@@ -44,8 +44,6 @@ public final class TitleScreen implements Screen {
 	private static final int TITLE_SIZE = 64;
 	private static final int PROMPT_SIZE = 32;
 
-	private static final int SETTING_BUTTON_WIDTH = 75;
-	private static final int SETTING_BUTTON_HEIGHT = 75;
 
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Fields																											*/

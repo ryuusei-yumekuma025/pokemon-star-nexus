@@ -2,7 +2,6 @@ package com.gameplay.uiux;
 
 import com.gameplay.battle.engine.entity.battlefield.BattleField;
 import com.gameplay.battle.engine.entity.unit.BattleUnit;
-import com.gameplay.data.masterdata.attribute.battle.StatusCondition;
 import com.gameplay.data.masterdata.attribute.region.WorldRegion;
 import com.gameplay.data.masterdata.attribute.trainer.TrainerClass;
 import com.gameplay.data.masterdata.attribute.type.PokemonType;
@@ -18,10 +17,8 @@ import com.gameplay.data.masterdata.template.move.tactic.item.ItemMove;
 import com.gameplay.data.masterdata.template.move.tactic.trainer.TrainerMove;
 import com.gameplay.data.masterdata.template.stage.Stage;
 import com.gameplay.data.masterdata.template.unit.type.enemy.StarEnemy;
-import com.gameplay.data.masterdata.template.unit.type.playable.PlayableStarPartner;
 import com.gameplay.data.masterdata.template.unit.type.playable.standby.StandbyStarPartner;
 import com.gameplay.data.play.collection.ownedstarpartner.OwnedStarPartner;
-import com.gameplay.data.play.collection.ownedstarpartner.standby.OwnedStandbyStarPartner;
 import com.gameplay.data.play.save.data.SaveData;
 import com.gameplay.data.play.save.data.codec.full.FullPlayProfileCodec;
 import com.gameplay.data.play.save.data.codec.full.detail.MoveQuery;

@@ -1,7 +1,9 @@
 package com.gameplay.uiux.screen.battle.hp;
 
+import com.gameplay.uiux.widget.bar.BevelBar;
+import com.gameplay.uiux.widget.bar.HpBar;
+import com.gameplay.uiux.widget.text.OutlineLabel;
 import com.gameplay.battle.engine.entity.unit.BattleUnit;
-import com.gameplay.uiux.core.Screen;
 import com.gameplay.uiux.screen.battle.energy.ether.EtherBar;
 import com.gameplay.uiux.screen.battle.unit.UnitBadge;
 import com.gameplay.uiux.widget.font.ScreenFonts;
@@ -58,7 +60,7 @@ public class BossBar {
 		int centerX = barX + barWidth / 2;
 
 		g.setFont(g.getFont().deriveFont(Font.BOLD, 22f));
-		OutlinedText.draw(g, nameOf.apply(unit) + "   Lv." + unit.getUnitProfile().getLevel(), barX, y + 22, Color.WHITE);
+		OutlineLabel.draw(g, nameOf.apply(unit) + "   Lv." + unit.getUnitProfile().getLevel(), barX, y + 22, Color.WHITE);
 
 		int barY = y + 30;
 		BevelBar.paint(g, barX, barY, barWidth, BAR_HEIGHT, ratio);
@@ -67,7 +69,7 @@ public class BossBar {
 		g.setFont(ScreenFonts.HP_PERCENTAGE.deriveFont(Font.BOLD, 15f));						//	Phần trăm nằm đúng giữa cạnh trên của thanh HP (căn giữa ngang, nửa chữ đè lên đường viền trên)
 		FontMetrics fm = g.getFontMetrics();
 		int baseline = barY + (fm.getAscent() - fm.getDescent()) / 2;
-		OutlinedText.drawCentered(g, percent + "%", centerX, baseline, Color.WHITE);
+		OutlineLabel.drawCentered(g, percent + "%", centerX, baseline, Color.WHITE);
 
 		if (UnitBadge.showsPhaseBar(unit)) {												//	Các đoạn phase nhỏ nằm trên đầu bên phải thanh
 			paintPhases(g, unit, barX + barWidth, barY - 12, ratio);
@@ -78,7 +80,7 @@ public class BossBar {
 		if (SHOW_HP_TEXT) {														//	Đường lui: bật lại để hiện HP / HP dưới thanh boss
 			int below = bottom + 20;
 			g.setFont(g.getFont().deriveFont(Font.PLAIN, 16f));
-			OutlinedText.drawCentered(g, current + " / " + max, centerX, below + 16, Color.WHITE);
+			OutlineLabel.drawCentered(g, current + " / " + max, centerX, below + 16, Color.WHITE);
 		}
 	}
 
