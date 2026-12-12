@@ -20,7 +20,7 @@ public class BattleSprites {
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Constants																										*/
 
-	private static final int DEFAULT_HEIGHT = 48;							//	Chiều cao hình thật giả định khi chưa biết sprite nào (khung 64 còn nhiều chỗ trống)
+	private static final int DEFAULT_HEIGHT = 32;							//	Chiều cao hình thật giả định khi chưa biết sprite nào (khung 64 còn nhiều chỗ trống)
 	private static final int MIN_SCALE = 1;
 	private static final int MAX_SCALE = 2;								//	Tăng lên nếu muốn sprite to hơn trên cửa sổ lớn
 	private static final double ROOM_SHARE = 0.8;							//	Mỗi sprite được dùng tối đa bấy nhiêu phần khoảng trống giữa hai hàng (lớn hơn 0.5 thì hai hàng có thể chồng nhẹ lên nhau)

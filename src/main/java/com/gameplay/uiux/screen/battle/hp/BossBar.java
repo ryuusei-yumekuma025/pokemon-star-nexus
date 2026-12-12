@@ -60,7 +60,7 @@ public class BossBar {
 		int centerX = barX + barWidth / 2;
 
 		g.setFont(g.getFont().deriveFont(Font.BOLD, 22f));
-		OutlineLabel.draw(g, nameOf.apply(unit) + "   Lv." + unit.getUnitProfile().getLevel(), barX, y + 22, Color.WHITE);
+		OutlineLabel.draw(g, nameOf.apply(unit) + "   Lv." + unit.getUnitProfile().getLevel(), barX, y + 18, Color.WHITE);
 
 		int barY = y + 30;
 		BevelBar.paint(g, barX, barY, barWidth, BAR_HEIGHT, ratio);

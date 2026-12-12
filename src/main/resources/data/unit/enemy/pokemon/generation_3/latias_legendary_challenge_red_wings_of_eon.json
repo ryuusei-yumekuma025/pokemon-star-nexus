@@ -44,7 +44,7 @@
 				{
 					"id" : 0,
 					"code" : "BASE",
-					"pokemon_form" : "GROUDON",
+					"pokemon_form" : "LATIAS",
 					"base_stat" : {
 						"stat" :			[238690, 143, 150, 302, 152, 397],
 						"evolution_bonus" : [15, 3, 5, 8, 5, 6],
@@ -70,7 +70,7 @@
 				{
 					"id" : 0,
 					"code" : "BASE",
-					"pokemon_form" : "GROUDON_PRIMAL",
+					"pokemon_form" : "LATIAS",
 					"base_stat" : {
 						"stat" :			[238690, 143, 150, 302, 152, 397],
 						"evolution_bonus" : [15, 3, 5, 8, 5, 6],

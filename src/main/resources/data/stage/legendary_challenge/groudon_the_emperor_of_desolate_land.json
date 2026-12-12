@@ -1,0 +1,15 @@
+{
+	"id" : "GROUDON_THE_EMPEROR_OF_DESOLATE_LAND",
+	"hp_threshold" : 1.0,
+	"battle_theme" : "generation_3/battle-latios-and-latias",
+	"round" : [
+		{
+			"enemy" : [
+				{
+					"profile" : "GROUDON_THE_EMPEROR_OF_DESOLATE_LAND",
+					"level" : 100
+				}
+			]
+		}
+	]
+}

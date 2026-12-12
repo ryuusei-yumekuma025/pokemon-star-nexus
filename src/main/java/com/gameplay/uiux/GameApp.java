@@ -46,6 +46,7 @@ import com.utils.StringUtils;
 import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -211,7 +212,20 @@ public final class GameApp {
 		List<OwnedStarPartner<?>> owned = new ArrayList<>(
 				gameSession.getPlayProfile().getTeamPresetStorage().getActiveTeamPreset().getStarPartners());
 
-		Stage stage = StageRegistry.getStageByCode("LEGENDARY_CHALLENEGE_KING_OF_REBORN_SACRED_FLAME_ENTEI");
+		Stage stage1 = StageRegistry.getStageByCode("LEGENDARY_CHALLENEGE_KING_OF_REBORN_SACRED_FLAME_ENTEI");
+		Stage stage2 = StageRegistry.getStageByCode("GROUDON_THE_EMPEROR_OF_DESOLATE_LAND");
+		Stage stage3 = StageRegistry.getStageByCode("LEGENDARY_CHALLENEGE_RED_WINGS_TO_HIGH_SKY_LATIAS");
+
+		Random random = new Random();
+		int id = random.nextInt(1, 4);
+
+		Stage stage = switch (id) {
+			case 1 -> stage1;
+			case 2 -> stage2;
+			case 3 -> stage3;
+			default -> null;
+		};
+
 		List<EnemyProfile> enemyProfiles = stage.getStageRoundList().getFirst().getEnemyProfileList();
 
 		BattleField field = new BattleField();
