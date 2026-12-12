@@ -56,7 +56,7 @@ public final class GameApp {
 
 	public static final String TITLE = "Pokémon Star Nexus";
 	public static final int WIDTH = 1500;
-	public static final int HEIGHT = 875;
+	public static final int HEIGHT = 850;
 
 	/*------------------------------------------------------------------------------------------------------------------
 	.	Constructor																										*/
@@ -112,9 +112,7 @@ public final class GameApp {
 		Function<Runnable, Runnable> loading = onDone -> () ->
 				screens.fadeTo(new LoadingScreen(screens, "Loading...", music, p -> {
 					p.report(0.1f, "");
-					//  tải sprite thật ở đây
 					p.report(0.6f, "");
-					//  tải nhạc thật ở đây
 					p.report(0.9f, "");
 					p.report(1.0f, "");
 				}, onDone));
