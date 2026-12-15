@@ -35,7 +35,9 @@ public record ResonanceMoveDTO(
 		@JsonProperty("target") @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
 		List<String> target,
 		@JsonProperty("tags") @JsonDeserialize(using = JsonParse.TagsDeserializer.class)
-		List<List<String>> tags
+		List<List<String>> tags,
+		@JsonProperty("effects") @JsonDeserialize(using = JsonParse.TagsDeserializer.class)
+		List<List<String>> effects
 ) {
 	public ResonanceMoveDTO {
 		code = StringUtils.requireUpperSnakeCase(code, "Resonance Move Code");
@@ -49,6 +51,7 @@ public record ResonanceMoveDTO(
 		stardustTuning = ListUtils.normalizedMoveDataList(stardustTuning, 0, "StardustTuning");
 		target = ListUtils.normalizedMoveDataList(target, "SELF", "Target");
 		tags = ListUtils.normalizedMoveDataList(tags, List.of(), "Tags");
+		effects = ListUtils.normalizedMoveDataList(effects, List.of(), "Effects");
 	}
 
 	public ResonanceMove create(String starPartnerId) {
@@ -66,6 +69,7 @@ public record ResonanceMoveDTO(
 					)
 					.setTarget(target.get(masteryRank))
 					.setTags(tags.get(masteryRank))
+					.setEffectIds(effects.get(masteryRank))
 					.build();
 
 			builder.addMoveMasteryRank(moveMasteryRank);

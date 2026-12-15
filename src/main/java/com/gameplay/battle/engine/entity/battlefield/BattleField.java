@@ -8,6 +8,7 @@ import com.gameplay.battle.engine.entity.turn.action.target.TargetResolver;
 import com.gameplay.battle.engine.entity.turn.queue.BattleActionQueue;
 import com.gameplay.battle.engine.entity.turn.BattleTurn;
 import com.gameplay.battle.engine.entity.unit.BattleUnit;
+import com.gameplay.battle.engine.event.BattleEffects;
 import com.gameplay.battle.engine.rule.SyncEtherRestore;
 
 import java.util.*;
@@ -46,6 +47,7 @@ public class BattleField {
 	private SyncEtherRestore syncEtherRestore = new SyncEtherRestore();
 	private MoveExecutor moveExecutor = new BasicMoveExecutor();
 	private TargetResolver targetResolver = new TargetResolver();
+	private final BattleEffects battleEffects = new BattleEffects();
 
 	private BattleTurn currentTurn;
 
@@ -133,6 +135,7 @@ public class BattleField {
 		side.enterBattleSide(battleUnit);
 
 		battleActionQueue.add(battleUnit);
+		battleEffects.onEnter(battleUnit);
 
 		return true;
 	}
@@ -141,6 +144,7 @@ public class BattleField {
 		boolean left = alliedBattleSide.leaveBattleSide(battleUnit) || opposingBattleSide.leaveBattleSide(battleUnit);
 
 		if (left) {
+			battleEffects.onLeave(battleUnit);
 			battleUnit.enterBattleField(null);
 			battleActionQueue.remove(battleUnit);
 		}
@@ -159,6 +163,10 @@ public class BattleField {
 		if (targetResolver != null) {
 			this.targetResolver = targetResolver;
 		}
+	}
+
+	public BattleEffects getBattleEffects() {
+		return battleEffects;
 	}
 
 	public MoveExecutor getMoveExecutor() {

@@ -37,7 +37,9 @@ public record PokemonMoveDTO(
 		@JsonProperty("target") @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
 		List<String> target,
 		@JsonProperty("tags") @JsonDeserialize(using = JsonParse.TagsDeserializer.class)
-		List<List<String>> tags
+		List<List<String>> tags,
+		@JsonProperty("effects") @JsonDeserialize(using = JsonParse.TagsDeserializer.class)
+		List<List<String>> effects
 ) {
 	public PokemonMoveDTO {
 		code = StringUtils.requireUpperSnakeCase(code, "Pokemon Move Code");
@@ -52,6 +54,7 @@ public record PokemonMoveDTO(
 		stardustTuning = ListUtils.normalizedMoveDataList(stardustTuning, 0, "StardustTuning");
 		target = ListUtils.normalizedMoveDataList(target, "SELF", "Target");
 		tags = ListUtils.normalizedMoveDataList(tags, List.of(), "Tags");
+		effects = ListUtils.normalizedMoveDataList(effects, List.of(), "Effects");
 	}
 
 	public PokemonMove create() {
@@ -69,6 +72,7 @@ public record PokemonMoveDTO(
 					)
 					.setTarget(target.get(masteryRank))
 					.setTags(tags.get(masteryRank))
+					.setEffectIds(effects.get(masteryRank))
 					.build();
 
 			builder.addMoveMasteryRank(moveMasteryRank);

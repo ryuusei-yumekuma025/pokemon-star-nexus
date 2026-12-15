@@ -1,0 +1,12 @@
+[
+	{
+		"id" : "ON_ENTRY::ATTACK_RAISE_1",
+		"event" : "ENTRY",
+		"actions" : [
+			{
+				"type" : "CHANGE_STAT",
+				"args" : ["OWNER", "ATTACK", 4]
+			}
+		]
+	}
+]

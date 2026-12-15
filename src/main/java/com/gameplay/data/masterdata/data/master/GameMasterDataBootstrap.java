@@ -1,5 +1,7 @@
 package com.gameplay.data.masterdata.data.master;
 
+import com.gameplay.battle.engine.event.effect.EffectSource;
+import com.gameplay.data.masterdata.data.master.loader.effect.EffectLoader;
 import com.gameplay.data.masterdata.data.master.loader.move.ItemMoveLoader;
 import com.gameplay.data.masterdata.data.master.loader.move.PokemonMoveLoader;
 import com.gameplay.data.masterdata.data.master.loader.pokemon.PokemonLoader;
@@ -7,6 +9,7 @@ import com.gameplay.data.masterdata.data.master.loader.stage.StageLoader;
 import com.gameplay.data.masterdata.data.master.loader.trainer.TrainerLoader;
 import com.gameplay.data.masterdata.data.master.loader.unit.enemy.StarEnemyLoader;
 import com.gameplay.data.masterdata.data.master.loader.unit.starpartner.StandbyStarPartnerLoader;
+import com.gameplay.data.masterdata.data.master.registry.effect.EffectRegistry;
 import com.gameplay.data.masterdata.data.master.registry.move.combat.PokemonMoveRegistry;
 import com.gameplay.data.masterdata.data.master.registry.move.combat.ResonanceMoveRegistry;
 import com.gameplay.data.masterdata.data.master.registry.move.starnexus.StarNexusMoveRegistry;
@@ -17,6 +20,9 @@ import com.gameplay.data.masterdata.data.master.registry.stage.StageRegistry;
 import com.gameplay.data.masterdata.data.master.registry.trainer.TrainerRegistry;
 import com.gameplay.data.masterdata.data.master.registry.unit.enemy.StarEnemyRegistry;
 import com.gameplay.data.masterdata.data.master.registry.unit.starpartner.StandbyStarPartnerRegistry;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public final class GameMasterDataBootstrap {
 
@@ -54,6 +60,8 @@ public final class GameMasterDataBootstrap {
 		resetAll();
 
 		try {
+			EffectLoader.loadAll();
+
 			PokemonLoader.loadAll();
 			TrainerLoader.loadAll();
 
@@ -65,6 +73,8 @@ public final class GameMasterDataBootstrap {
 
 			StageLoader.loadAll();
 
+			validateEffectReferences();
+
 			freezeAll();
 			loaded = true;
 		} catch (RuntimeException e) {
@@ -73,10 +83,31 @@ public final class GameMasterDataBootstrap {
 		}
 	}
 
+	//	Báo lỗi sớm nếu chiêu nào ghi id effect không có trong resources/data/effect
+	private static void validateEffectReferences() {
+		List<EffectSource> sources = new ArrayList<>();
+		for (EffectSource source : PokemonMoveRegistry.getAllPokemonMoves()) {
+			sources.add(source);
+		}
+		for (EffectSource source : ResonanceMoveRegistry.getAllResonanceMoves()) {
+			sources.add(source);
+		}
+		for (EffectSource source : ItemMoveRegistry.getAllItemMoves()) {
+			sources.add(source);
+		}
+		for (EffectSource source : TrainerMoveRegistry.getAllTrainerMoves()) {
+			sources.add(source);
+		}
+
+		EffectLoader.validateReferences(sources);
+	}
+
 	/*------------------------------------------------------------------------------------------------------------------
 	4.	Freeze and Reset																								*/
 
 	private static void freezeAll() {
+		EffectRegistry.freeze();
+
 		PokemonRegistry.freeze();
 		TrainerRegistry.freeze();
 
@@ -94,6 +125,8 @@ public final class GameMasterDataBootstrap {
 	}
 
 	private static void resetAll() {
+		EffectRegistry.reset();
+
 		PokemonRegistry.reset();
 		TrainerRegistry.reset();
 

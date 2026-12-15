@@ -5,13 +5,15 @@ import com.gameplay.data.masterdata.attribute.move.MoveTag;
 import com.gameplay.data.masterdata.attribute.move.MoveTarget;
 import com.gameplay.data.masterdata.attribute.move.MoveTier;
 import com.gameplay.data.masterdata.attribute.type.PokemonType;
+import com.gameplay.battle.engine.event.effect.EffectSource;
+import com.gameplay.battle.engine.event.effect.EffectSourceGroup;
 import com.gameplay.data.masterdata.template.move.Move;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-public abstract class CombatMove extends Move {
+public abstract class CombatMove extends Move implements EffectSource, EffectSourceGroup {
 
 	/*------------------------------------------------------------------------------------------------------------------
 	1.	Fields																											*/
@@ -59,6 +61,32 @@ public abstract class CombatMove extends Move {
 		}
 
 		return moveMasteryRankList.get(moveMasteryRank - 1);
+	}
+
+	/*------------------------------------------------------------------------------------------------------------------
+	3b.	Effect Source Group																								*/
+
+	//	Chiêu chiến đấu KHÔNG chứa effect trực tiếp: effect nằm ở từng bậc thành thạo (MoveMasteryRank), xem memberSources()
+	@Override
+	public String effectSourceKey() {
+		return getMoveId();
+	}
+
+	@Override
+	public List<String> effectIds() {
+		return List.of();
+	}
+
+	//	Mỗi bậc có effect riêng là một nguồn con, chỉ hiệu lực khi đang dùng đúng bậc đó
+	@Override
+	public List<EffectSource> memberSources() {
+		List<EffectSource> sources = new ArrayList<>();
+		for (MoveMasteryRank rank : moveMasteryRankList) {
+			if (!rank.getEffectIds().isEmpty()) {
+				sources.add(new MoveRankEffectSource(this, rank.getMoveMasteryRank(), rank.getEffectIds()));
+			}
+		}
+		return sources;
 	}
 
 	/*------------------------------------------------------------------------------------------------------------------

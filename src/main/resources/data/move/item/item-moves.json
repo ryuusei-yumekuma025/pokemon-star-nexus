@@ -6,7 +6,8 @@
 		"sync_ether_cost" : 0,
 		"stardust_tuning" : 1,
 		"target" : "SELF_OR_SINGLE_ALLY_LONG_RANGE",
-		"tags" : ["HEALING"]
+		"tags" : ["HEALING"],
+		"effects" : ["HEAL_40"]
 	},
 	{
 		"id" : 2,
@@ -105,7 +106,8 @@
 		"sync_ether_cost" : 2,
 		"stardust_tuning" : 1,
 		"target" : "SELF",
-		"tags" : []
+		"tags" : [],
+		"effects" : ["ATTACK_RAISE_2"]
 	},
 	{
 		"id" : 13,

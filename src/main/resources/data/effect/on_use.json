@@ -1,0 +1,62 @@
+[
+	{
+		"id": "HEAL_40",
+		"event": "AFTER_MOVE",
+		"actions": [
+			{
+				"type": "HEAL",
+				"args": ["TARGET", 0.4]
+			}
+		]
+	},
+	{
+		"id": "HEAL_60",
+		"event": "AFTER_MOVE",
+		"actions": [
+			{
+				"type": "HEAL",
+				"args": ["TARGET", 0.6]
+			}
+		]
+	},
+	{
+		"id": "HEAL_80",
+		"event": "AFTER_MOVE",
+		"actions": [
+			{
+				"type": "HEAL",
+				"args": ["TARGET", 0.8]
+			}
+		]
+	},
+	{
+		"id": "ATTACK_RAISE_2",
+		"event": "AFTER_MOVE",
+		"actions": [
+			{
+				"type": "CHANGE_STAT",
+				"args": ["OWNER", "ATTACK", 2]
+			}
+		]
+	},
+	{
+		"id": "ATTACK_RAISE_3",
+		"event": "AFTER_MOVE",
+		"actions": [
+			{
+				"type": "CHANGE_STAT",
+				"args": ["OWNER", "ATTACK", 3]
+			}
+		]
+	},
+	{
+		"id": "DEFENSE_LOWER_2",
+		"event": "AFTER_MOVE",
+		"actions": [
+			{
+				"type": "CHANGE_STAT",
+				"args": ["OWNER", "DEFENSE", -2]
+			}
+		]
+	}
+]

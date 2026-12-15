@@ -17,4 +17,8 @@ public enum StatType {
 	public boolean isBaseStat() {
 		return this != ACCURACY && this != EVASIVENESS;
 	}
+
+	public boolean canFlatPlus() {
+		return this != ACCURACY && this != EVASIVENESS;
+	}
 }

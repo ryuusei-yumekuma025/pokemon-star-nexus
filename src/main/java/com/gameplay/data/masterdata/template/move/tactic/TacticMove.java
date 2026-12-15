@@ -1,5 +1,6 @@
 package com.gameplay.data.masterdata.template.move.tactic;
 
+import com.gameplay.battle.engine.event.effect.EffectSource;
 import com.gameplay.data.masterdata.attribute.move.MoveCategory;
 import com.gameplay.data.masterdata.attribute.move.MoveTag;
 import com.gameplay.data.masterdata.attribute.move.MoveTarget;
@@ -11,7 +12,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-public abstract class TacticMove extends Move {
+public abstract class TacticMove extends Move implements EffectSource {
 
 	/*------------------------------------------------------------------------------------------------------------------
 	1.	Fields																											*/
@@ -21,6 +22,7 @@ public abstract class TacticMove extends Move {
 	private final int stardustTuning;
 	private final MoveTarget moveTarget;
 	private final Set<MoveTag> moveTagSet;
+	private final List<String> effectIds;
 
 	/*------------------------------------------------------------------------------------------------------------------
 	2.	Constructor																										*/
@@ -32,6 +34,7 @@ public abstract class TacticMove extends Move {
 		this.stardustTuning = builder.stardustTuning;
 		this.moveTarget = builder.moveTarget;
 		this.moveTagSet = Collections.unmodifiableSet(EnumSet.copyOf(builder.moveTagSet));
+		this.effectIds = List.copyOf(builder.effectIds);
 	}
 
 	/*------------------------------------------------------------------------------------------------------------------
@@ -72,6 +75,26 @@ public abstract class TacticMove extends Move {
 	}
 
 	/*------------------------------------------------------------------------------------------------------------------
+	3b.	Effect Source																									*/
+
+	//	Chiêu chiến thuật không có bậc thành thạo nên chứa effect trực tiếp
+	@Override
+	public String effectSourceKey() {
+		return getMoveId();
+	}
+
+	@Override
+	public List<String> effectIds() {
+		return effectIds;
+	}
+
+	//	Effect chỉ có hiệu lực khi đang dùng đúng chiêu này (so theo id, vì chiêu có thể là bản sao trong trận)
+	@Override
+	public boolean appliesTo(Move activeMove) {
+		return activeMove != null && getMoveId().equals(activeMove.getMoveId());
+	}
+
+	/*------------------------------------------------------------------------------------------------------------------
 	4.	Builder																											*/
 
 	public abstract static class Builder<B extends Builder<B>> extends Move.Builder<B> {
@@ -80,6 +103,7 @@ public abstract class TacticMove extends Move {
 		private int stardustTuning;
 		private MoveTarget moveTarget;
 		private final EnumSet<MoveTag> moveTagSet = EnumSet.noneOf(MoveTag.class);
+		private final List<String> effectIds = new java.util.ArrayList<>();
 
 		protected Builder(String moveId, String moveCode) {
 			super(moveId, moveCode);
@@ -107,6 +131,19 @@ public abstract class TacticMove extends Move {
 					MoveTag tag = MoveTag.fromCode(moveTag);
 					if (tag != null) {
 						this.moveTagSet.add(tag);
+					}
+				}
+			}
+			return self();
+		}
+
+		//	Id các effect chiêu chứa (xem EffectLibrary). Không gọi thì chiêu không có effect
+		public B setEffectIds(List<String> effectIdList) {
+			this.effectIds.clear();
+			if (effectIdList != null) {
+				for (String effectId : effectIdList) {
+					if (effectId != null && !effectId.isBlank()) {
+						this.effectIds.add(effectId.trim());
 					}
 				}
 			}

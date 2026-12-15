@@ -256,7 +256,7 @@ public final class GameApp {
 			case ResonanceMove resonanceMove -> I18n.get("move.resonance." + resonanceMove.getMoveId().substring(3));
 			case ItemMove itemMove -> I18n.get("move.item." + itemMove.getMoveId().substring(3));
 			case TrainerMove trainerMove -> I18n.get("move.trainer." + trainerMove.getMoveId().substring(3));
-			default -> "Here";
+			default -> "";
 		};
 	}
 

@@ -22,13 +22,16 @@ public record ItemMoveDTO(
 		@JsonProperty("target")
 		String target,
 		@JsonProperty("tags")
-		List<String> tags
+		List<String> tags,
+		@JsonProperty("effects")
+		List<String> effects
 ) {
 	public ItemMoveDTO {
 		code = StringUtils.requireUpperSnakeCase(code, "Item Move Code");
 
 		target = StringUtils.requireUpperSnakeCase(target, "Item Move Target");
 		tags = (tags != null) ? List.copyOf(tags) : List.of();
+		effects = (effects != null) ? List.copyOf(effects) : List.of();
 	}
 
 	public ItemMove create() {
@@ -36,6 +39,7 @@ public record ItemMoveDTO(
 				.setData(tacticPoint, syncEtherCost, stardustTuning)
 				.setTarget(target)
 				.setTags(tags)
+				.setEffectIds(effects)
 				.build();
 	}
 }

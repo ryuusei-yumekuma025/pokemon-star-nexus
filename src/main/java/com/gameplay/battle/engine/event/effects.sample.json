@@ -1,0 +1,35 @@
+{
+	"effects": [
+		{
+			"id": "FULL_HP_GUARD",
+			"event": "BEFORE_DAMAGED",
+			"scope": "SELF",
+			"condition": { "and": [ { "type": "HP_FULL" }, { "type": "DAMAGE_SOURCE_IS", "args": ["MOVE_HIT"] } ] },
+			"cooldown": { "unit": "TURNS", "amount": 3 },
+			"actions": [ { "type": "REDUCE_DAMAGE", "args": [0.3] } ]
+		},
+		{
+			"id": "ALLY_FAINT_HEAL",
+			"event": "FAINT",
+			"scope": "ALLY",
+			"lifetime": { "type": "USES", "amount": 1 },
+			"actions": [
+				{ "type": "HEAL", "args": ["OWNER", 0.25] },
+				{ "type": "CHANGE_STAT", "args": ["OWNER", "ATTACK", 1] }
+			]
+		},
+		{
+			"id": "ENTRY_ATK_UP_30",
+			"event": "ENTRY",
+			"actions": [ { "type": "CHANGE_STAT", "args": ["OWNER", "ATTACK", 3] } ]
+		},
+		{
+			"id": "FIRST_DROP_RETALIATE",
+			"event": "STAT_CHANGED",
+			"condition": { "and": [ { "type": "DROP_STATS_IS", "args": [1] }, { "not": "HAS_LOWERED_STAT" } ] },
+			"cooldown": { "unit": "HITS", "amount": 10 },
+			"lifetime": { "type": "TURNS", "amount": 5 },
+			"actions": [ { "type": "APPLY_STATUS", "args": ["SOURCE", "BURN"] } ]
+		}
+	]
+}

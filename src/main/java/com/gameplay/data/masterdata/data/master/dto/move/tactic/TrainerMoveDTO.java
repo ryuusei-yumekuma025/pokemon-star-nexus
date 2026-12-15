@@ -22,13 +22,16 @@ public record TrainerMoveDTO(
 		@JsonProperty("target")
 		String target,
 		@JsonProperty("tags")
-		List<String> tags
+		List<String> tags,
+		@JsonProperty("effects")
+		List<String> effects
 ) {
 	public TrainerMoveDTO {
 		code = StringUtils.requireUpperSnakeCase(code, "Trainer Move Code");
 
 		target = StringUtils.requireUpperSnakeCase(target, "Trainer Move Target");
 		tags = (tags != null) ? List.copyOf(tags) : List.of();
+		effects = (effects != null) ? List.copyOf(effects) : List.of();
 	}
 
 	public TrainerMove create(String trainerAlternateId) {
@@ -36,6 +39,7 @@ public record TrainerMoveDTO(
 				.setData(tacticPoint, syncEtherCost, stardustTuning)
 				.setTarget(target)
 				.setTags(tags)
+				.setEffectIds(effects)
 				.build();
 	}
 }

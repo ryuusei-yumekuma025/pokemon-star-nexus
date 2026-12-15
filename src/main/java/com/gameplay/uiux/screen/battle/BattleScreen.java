@@ -1,5 +1,8 @@
 package com.gameplay.uiux.screen.battle;
 
+import com.gameplay.uiux.audio.SfxPlayer;
+import com.gameplay.uiux.audio.StatChangeSfx;
+import com.gameplay.uiux.screen.battle.sprite.effect.stat.StatChangeSequencer;
 import com.i18n.I18n;
 import com.gameplay.battle.engine.entity.battlefield.BattleField;
 import com.gameplay.battle.engine.entity.turn.BattleTurn;
@@ -121,6 +124,10 @@ public class BattleScreen implements Screen {
 
 	private final ActionQueueBar queueBar;
 
+	private final SfxPlayer sfx = new SfxPlayer();
+	private final StatChangeSfx statSfx = new StatChangeSfx(sfx);
+	private final StatChangeSequencer statSequence = new StatChangeSequencer();		//	Xếp hiệu ứng đổi chỉ số nối đuôi nhau, cùng chiều thì gộp
+
 	//	Bảng anim của sprite theo chiêu (id và mã chiêu); chiêu không có trong bảng thì theo bộ chọn mặc định. Dùng HashMap để thêm bao nhiêu chiêu cũng được
 	private static Map<String, List<String>> animTable() {
 		Map<String, List<String>> table = new HashMap<>();
@@ -175,6 +182,14 @@ public class BattleScreen implements Screen {
 		this.onFinish = onFinish;
 
 		this.view = new BattleView(battleField, unitName, battleTheme, etherSpend);
+		view.setStatChangeListener((unit, stages) -> {
+			StatChangeSequencer.Turn turn = statSequence.reserve(unit, stages);
+			if (turn == null) {													//	Đã gộp vào hiệu ứng cùng chiều trước đó
+				return;
+			}
+			moveEffects.play(turn.effect(), unit, List.of(), 1);
+			statSfx.play(stages, turn.delayMs());
+		});
 		this.turnMenu = new TurnMenu(unitName, moveName, this::onMovePicked, this::endTurn, null);		//	Bỏ chạy nằm trong menu góc trên trái
 		//	Star Nexus không nằm trong thanh điều khiển nữa (nút NX ở ngân hà); muốn bật lại ô trong menu: turnMenu.setNexus(BattleUnit::getStarNexusMove, BattleUnit::getStardustTuning, this::onNexusPicked)
 		this.menu = new BattleMenu(this::flee, volumes, screens::requestRepaint);

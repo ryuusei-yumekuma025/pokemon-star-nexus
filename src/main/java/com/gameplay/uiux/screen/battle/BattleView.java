@@ -7,6 +7,7 @@ import com.gameplay.uiux.screen.battle.energy.ether.EtherSpend;
 import com.gameplay.uiux.screen.battle.field.BattleBackground;
 import com.gameplay.uiux.screen.battle.hp.BossBar;
 import com.gameplay.uiux.screen.battle.hp.HpDisplay;
+import com.gameplay.uiux.screen.battle.stat.StatStageStrip;
 import com.gameplay.uiux.screen.battle.unit.UnitBadge;
 import com.gameplay.uiux.screen.battle.unit.UnitPanel;
 
@@ -38,6 +39,7 @@ public class BattleView {
 	private final BattleBackground background;					//	Loại sân đấu
 
 	private final HpDisplay hpDisplay = HpDisplay.smooth();
+	private final StatStageStrip statStrip = new StatStageStrip();				//	Icon bậc chỉ số dưới panel của unit
 	private final Map<BattleUnit, Rectangle> lastBounds = new IdentityHashMap<>();	//	Vị trí gần nhất của từng unit (hiệu ứng vẫn vẽ được khi unit vừa biến mất)
 
 	private static final boolean ENGINE_COLUMNS = true; 								//	false = hàng đều bình thường; true = cột engine (boss ở giữa)
@@ -77,6 +79,11 @@ public class BattleView {
 	//	Bản cũ (chưa chọn sân): nền mặc định
 	public BattleView(BattleField field, Function<BattleUnit, String> nameOf) {
 		this(field, nameOf, (BattleBackground) null);
+	}
+
+	//	Nhận tin khi bậc chỉ số của một unit đổi (để màn hình phát hiệu ứng hào quang lên sprite); null = không nghe
+	public void setStatChangeListener(StatStageStrip.StatChangeListener listener) {
+		statStrip.setChangeListener(listener);
 	}
 
 	/*------------------------------------------------------------------------------------------------------------------
@@ -127,7 +134,7 @@ public class BattleView {
 
 	//	Còn thanh HP đang chạy dở không (để màn hình biết cần vẽ tiếp)
 	public boolean isAnimating() {
-		return hpDisplay.isAnimating() || activeUnit != null;				//	Vòng báo lượt xoay liên tục nên cần vẽ tiếp
+		return hpDisplay.isAnimating() || statStrip.isAnimating() || activeUnit != null;				//	Vòng báo lượt xoay liên tục nên cần vẽ tiếp
 	}
 
 	/*------------------------------------------------------------------------------------------------------------------
@@ -135,6 +142,7 @@ public class BattleView {
 
 	public void paint(Graphics2D g, int width, int height) {
 		hpDisplay.tick();
+		statStrip.tick();
 		g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 		background.paint(g, width, height);
 
@@ -202,6 +210,7 @@ public class BattleView {
 			int x = width / 2 + columns[i] * step / 2 - UnitPanel.WIDTH / 2;
 			if (!UnitBadge.hasOwnHpBar(unit)) {
 				unitPanel.paint(g, unit, x, y);
+				statStrip.paint(g, unit, x, y + UnitPanel.HEIGHT);
 			}
 			out.add(new Hit(new Rectangle(x, y, UnitPanel.WIDTH, UnitPanel.HEIGHT), unit));
 		}

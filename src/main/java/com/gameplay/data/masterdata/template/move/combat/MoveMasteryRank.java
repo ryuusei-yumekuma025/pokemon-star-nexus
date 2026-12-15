@@ -23,6 +23,7 @@ public class MoveMasteryRank {
 	private final int stardustTuning;
 	private final MoveTarget moveTarget;
 	private final Set<MoveTag> moveTagSet;
+	private final List<String> effectIds;
 
 	/*------------------------------------------------------------------------------------------------------------------
 	2.	Constructor																										*/
@@ -36,6 +37,7 @@ public class MoveMasteryRank {
 		this.stardustTuning = builder.stardustTuning;
 		this.moveTarget = builder.moveTarget;
 		this.moveTagSet = Collections.unmodifiableSet(EnumSet.copyOf(builder.moveTagSet));
+		this.effectIds = List.copyOf(builder.effectIds);
 	}
 
 	/*------------------------------------------------------------------------------------------------------------------
@@ -77,6 +79,11 @@ public class MoveMasteryRank {
 		return moveTagSet.contains(moveTag);
 	}
 
+	//	Id các effect riêng của bậc này (ngoài effect chung của chiêu). Mỗi bậc ghi đủ danh sách của mình, không kế thừa bậc thấp
+	public List<String> getEffectIds() {
+		return effectIds;
+	}
+
 	/*------------------------------------------------------------------------------------------------------------------
 	4.	Builder																											*/
 
@@ -89,6 +96,7 @@ public class MoveMasteryRank {
 		private int stardustTuning;
 		private MoveTarget moveTarget;
 		private final EnumSet<MoveTag> moveTagSet = EnumSet.noneOf(MoveTag.class);
+		private final List<String> effectIds = new java.util.ArrayList<>();
 
 		public Builder(int moveMasteryRank) {
 			if (moveMasteryRank <= 0 || moveMasteryRank > MAX_MOVE_MASTERY_RANK) {
@@ -121,6 +129,18 @@ public class MoveMasteryRank {
 					MoveTag tag = MoveTag.fromCode(moveTag);
 					if (tag != null) {
 						this.moveTagSet.add(tag);
+					}
+				}
+			}
+			return this;
+		}
+
+		public Builder setEffectIds(List<String> effectIdList) {
+			this.effectIds.clear();
+			if (effectIdList != null) {
+				for (String effectId : effectIdList) {
+					if (effectId != null && !effectId.isBlank()) {
+						this.effectIds.add(effectId.trim());
 					}
 				}
 			}
